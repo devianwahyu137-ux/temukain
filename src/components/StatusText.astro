@@ -1,0 +1,46 @@
+---
+interface Props {
+  tone?: 'neutral' | 'planned' | 'available' | 'muted';
+}
+
+const { tone = 'neutral' } = Astro.props;
+---
+
+<span class:list={['tk-status', `tk-status--${tone}`]}>
+  <slot />
+</span>
+
+<style>
+  .tk-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.2rem 0.65rem;
+    border-radius: var(--tk-radius-pill);
+    border: 1px solid var(--tk-border-strong);
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    line-height: 1.4;
+  }
+
+  .tk-status--neutral {
+    background-color: var(--tk-surface);
+    color: var(--tk-text);
+  }
+
+  .tk-status--planned {
+    background-color: var(--tk-forest);
+    color: var(--tk-cotton);
+    border-color: var(--tk-forest);
+  }
+
+  .tk-status--available {
+    background-color: rgba(41, 62, 53, 0.1);
+    color: var(--tk-forest);
+  }
+
+  .tk-status--muted {
+    background-color: transparent;
+    color: var(--tk-text-muted);
+  }
+</style>

@@ -1,0 +1,114 @@
+---
+import BrandIcon from './BrandIcon.astro';
+import { getActiveSocialChannels, type ContactChannel } from '../utils/links';
+
+interface Props {
+  channels?: ContactChannel[];
+  showAccountLabel?: boolean;
+  surface?: 'light' | 'dark';
+  ariaLabel?: string;
+}
+
+const {
+  channels = getActiveSocialChannels(),
+  showAccountLabel = false,
+  surface = 'light',
+  ariaLabel = 'Media sosial dan kontak resmi Temu Kain',
+} = Astro.props;
+
+const activeChannels = channels.filter((c) => c.verified && c.url);
+---
+
+{activeChannels.length > 0 && (
+  <nav
+    class:list={['tk-social-nav', surface === 'dark' && 'tk-surface-dark']}
+    aria-label={ariaLabel}
+  >
+    <ul class:list={['tk-social-list', showAccountLabel && 'tk-social-list--labeled']}>
+      {activeChannels.map((channel) => (
+        <li>
+          <a
+            href={channel.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            class:list={['tk-social-link', showAccountLabel && 'tk-social-link--labeled']}
+            aria-label={`${channel.label} Temu Kain (${channel.account})`}
+          >
+            <BrandIcon name={channel.icon} size={22} />
+            {showAccountLabel && (
+              <span class="tk-social-text">
+                <span class="tk-social-label">{channel.label}</span>
+                <span class="tk-social-account">{channel.account}</span>
+              </span>
+            )}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .tk-social-list {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.625rem;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tk-social-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0.5rem;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-surface);
+    color: var(--tk-forest);
+    text-decoration: none;
+    transition: background-color var(--tk-transition), border-color var(--tk-transition);
+  }
+
+  .tk-surface-dark .tk-social-link {
+    background-color: transparent;
+    color: var(--tk-cotton);
+    border-color: rgba(243, 235, 221, 0.35);
+  }
+
+  .tk-social-link:hover {
+    background-color: rgba(41, 62, 53, 0.08);
+    border-color: var(--tk-forest);
+  }
+
+  .tk-surface-dark .tk-social-link:hover {
+    background-color: rgba(243, 235, 221, 0.12);
+    border-color: var(--tk-cotton);
+  }
+
+  .tk-social-link--labeled {
+    justify-content: flex-start;
+    gap: var(--tk-space-3);
+    padding-inline: var(--tk-space-4);
+  }
+
+  .tk-social-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.25;
+  }
+
+  .tk-social-label {
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+  }
+
+  .tk-social-account {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+  }
+</style>

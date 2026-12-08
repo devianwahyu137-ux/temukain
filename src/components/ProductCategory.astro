@@ -1,0 +1,84 @@
+---
+import type { CategoryGuide } from '../data/catalog';
+import { formatRupiah } from '../utils/format';
+
+interface Props {
+  category: CategoryGuide;
+  variant?: 'card' | 'row';
+}
+
+const { category, variant = 'card' } = Astro.props;
+---
+
+<article class:list={['tk-cat-entry', `tk-cat-entry--${variant}`]}>
+  <div class="tk-cat-entry-head">
+    <h3 class="tk-cat-entry-title">{category.label}</h3>
+    <strong class="tk-cat-entry-price">
+      {formatRupiah(category.price)}
+      <span class="tk-cat-entry-unit"> / {category.unit}</span>
+    </strong>
+  </div>
+  <p class="tk-cat-entry-desc">{category.description}</p>
+</article>
+
+<style>
+  .tk-cat-entry {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+    min-width: 0;
+  }
+
+  .tk-cat-entry--card {
+    padding: var(--tk-space-4);
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+    background-color: var(--tk-surface);
+    height: 100%;
+  }
+
+  @media (min-width: 48rem) {
+    .tk-cat-entry--card {
+      padding: var(--tk-space-5);
+    }
+  }
+
+  .tk-cat-entry--row {
+    padding-block: var(--tk-space-4);
+    border-bottom: 1px solid var(--tk-border);
+  }
+
+  .tk-cat-entry-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--tk-space-1) var(--tk-space-2);
+  }
+
+  .tk-cat-entry--card .tk-cat-entry-head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .tk-cat-entry-title {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-cat-entry-price {
+    font-size: var(--tk-text-base);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tk-cat-entry-unit {
+    font-size: var(--tk-text-xs);
+    font-weight: 400;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-cat-entry-desc {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+</style>

@@ -1,0 +1,42 @@
+{
+  "schemaVersion": 1,
+  "updatedAt": "2026-12-08T10:00:00+07:00",
+  "items": [
+    {
+      "publicId": "TK-BTK-001",
+      "name": "Batik Katun Soga Parang",
+      "category": "batik",
+      "motif": "Parang",
+      "material": "Katun Prima",
+      "dimensions": "200 x 115 cm",
+      "price": 120000,
+      "availability": "available",
+      "bundleEligible": true,
+      "imagePaths": [],
+      "published": true
+    },
+    {
+      "publicId": "TK-LRK-002",
+      "name": "Lurik Tenun Klasik",
+      "category": "lurik",
+      "motif": "Garis",
+      "material": "Tenun Katun",
+      "dimensions": "200 x 110 cm",
+      "price": 110000,
+      "availability": "sold_out",
+      "bundleEligible": false,
+      "imagePaths": [],
+      "published": true
+    },
+    {
+      "publicId": "TK-HID-003",
+      "name": "Draft Internal Tidak Publish",
+      "category": "baju",
+      "price": 70000,
+      "availability": "available",
+      "bundleEligible": false,
+      "imagePaths": [],
+      "published": false
+    }
+  ]
+}

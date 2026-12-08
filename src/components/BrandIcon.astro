@@ -1,0 +1,79 @@
+---
+import { siWhatsapp, siInstagram, siFacebook, siTiktok } from 'simple-icons';
+import { MapPin, Calendar, ArrowRight, Scissors, Copy, Check, Menu, X } from 'lucide-static';
+
+export type IconName =
+  | 'whatsapp'
+  | 'instagram'
+  | 'facebook'
+  | 'tiktok'
+  | 'googleMaps'
+  | 'map-pin'
+  | 'calendar'
+  | 'arrow-right'
+  | 'scissors'
+  | 'copy'
+  | 'check'
+  | 'menu'
+  | 'x';
+
+interface Props {
+  name: IconName;
+  size?: number;
+}
+
+const { name, size = 22 } = Astro.props;
+
+const brandPaths: Partial<Record<IconName, string>> = {
+  whatsapp: siWhatsapp.path,
+  instagram: siInstagram.path,
+  facebook: siFacebook.path,
+  tiktok: siTiktok.path,
+};
+
+const lucideMap: Partial<Record<IconName, string>> = {
+  googleMaps: MapPin,
+  'map-pin': MapPin,
+  calendar: Calendar,
+  'arrow-right': ArrowRight,
+  scissors: Scissors,
+  copy: Copy,
+  check: Check,
+  menu: Menu,
+  x: X,
+};
+
+const brandPath = brandPaths[name];
+const lucideRaw = lucideMap[name];
+const lucideSvg = lucideRaw
+  ? lucideRaw.replace('<svg', '<svg aria-hidden="true" focusable="false"')
+  : null;
+---
+
+<span class="tk-icon" style={`--tk-icon-size: ${size}px;`} aria-hidden="true">
+  {brandPath ? (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="currentColor" aria-hidden="true" focusable="false">
+      <path d={brandPath} />
+    </svg>
+  ) : (
+    lucideSvg && <Fragment set:html={lucideSvg} />
+  )}
+</span>
+
+<style>
+  .tk-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--tk-icon-size);
+    height: var(--tk-icon-size);
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  .tk-icon :global(svg) {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+</style>

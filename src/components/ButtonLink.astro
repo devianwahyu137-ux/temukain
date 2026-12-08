@@ -1,0 +1,100 @@
+---
+interface Props {
+  href?: string;
+  variant?: 'primary' | 'secondary' | 'on-dark';
+  disabled?: boolean;
+  external?: boolean;
+  fullWidth?: boolean;
+}
+
+const {
+  href,
+  variant = 'primary',
+  disabled = false,
+  external = false,
+  fullWidth = false,
+} = Astro.props;
+
+const isDisabled = disabled || !href;
+const rel = external ? 'noopener noreferrer' : undefined;
+const target = external ? '_blank' : undefined;
+---
+
+{isDisabled ? (
+  <span
+    class:list={['tk-btn', `tk-btn--${variant}`, 'tk-btn--disabled', fullWidth && 'tk-btn--full']}
+    aria-disabled="true"
+  >
+    <slot />
+  </span>
+) : (
+  <a
+    href={href}
+    target={target}
+    rel={rel}
+    class:list={['tk-btn', `tk-btn--${variant}`, fullWidth && 'tk-btn--full']}
+  >
+    <slot />
+  </a>
+)}
+
+<style>
+  .tk-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tk-space-2);
+    min-height: var(--tk-tap-target);
+    padding: 0.65rem 1.25rem;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid transparent;
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-base);
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color var(--tk-transition), border-color var(--tk-transition);
+  }
+
+  .tk-btn--full {
+    width: 100%;
+  }
+
+  .tk-btn--primary {
+    background-color: var(--tk-forest);
+    color: var(--tk-cotton);
+    border-color: var(--tk-forest);
+  }
+
+  .tk-btn--primary:hover {
+    background-color: var(--tk-forest-deep);
+  }
+
+  .tk-btn--secondary {
+    background-color: transparent;
+    color: var(--tk-forest);
+    border-color: var(--tk-border-strong);
+  }
+
+  .tk-btn--secondary:hover {
+    background-color: rgba(41, 62, 53, 0.06);
+  }
+
+  .tk-btn--on-dark {
+    background-color: var(--tk-cotton);
+    color: var(--tk-forest);
+    border-color: var(--tk-cotton);
+  }
+
+  .tk-btn--on-dark:hover {
+    background-color: var(--tk-cotton-elevated);
+  }
+
+  .tk-btn--disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+    pointer-events: none;
+  }
+</style>

@@ -1,0 +1,172 @@
+---
+import Card from './Card.astro';
+import StatusText from './StatusText.astro';
+import ButtonLink from './ButtonLink.astro';
+import { publicEvents, type StructuredEvent } from '../data/events';
+import { formatEventSchedule, resolveEventBannerDisplay } from '../utils/event';
+import { validatePlatformUrl } from '../utils/links';
+
+interface Props {
+  event?: StructuredEvent;
+  surface?: 'light' | 'dark';
+  compact?: boolean;
+}
+
+const { event = publicEvents[0], surface = 'dark', compact = false } = Astro.props;
+
+const schedule = event ? formatEventSchedule(event.start, event.end, event.timezone) : null;
+const display = event && schedule ? resolveEventBannerDisplay(event, schedule) : null;
+const hasValidMap =
+  Boolean(event?.mapUrl) &&
+  Boolean(display && !display.hideMapCta) &&
+  validatePlatformUrl('googleMaps', event?.mapUrl);
+---
+
+{event && display && schedule && (
+  <Card surface={surface} padding={compact ? 'md' : 'lg'}>
+    <article
+      class:list={['tk-event', compact && 'tk-event--compact']}
+      data-event-banner
+      data-event-id={event.id}
+      data-event-start={event.start}
+      data-event-end={event.end}
+      data-event-status={event.status}
+      data-event-date={schedule.dateLabel}
+      data-event-time={schedule.timeLabel}
+    >
+      <div class="tk-event-main">
+        <div class="tk-event-header">
+          <StatusText tone={surface === 'dark' ? 'neutral' : display.badgeTone}>
+            <span data-event-badge>{display.badgeText}</span>
+          </StatusText>
+          <p class="tk-event-venue">{event.venue}</p>
+        </div>
+
+        <h2 class="tk-event-title">{event.title}</h2>
+        <p class="tk-event-time">
+          {schedule.dateLabel} · {schedule.timeLabel}
+        </p>
+
+        <p class="tk-event-note" data-event-note>
+          {display.noteText}
+        </p>
+      </div>
+
+      <div class="tk-event-side">
+        {hasValidMap && event.mapUrl && (
+          <div class="tk-event-actions" data-event-cta>
+            <ButtonLink href={event.mapUrl} variant={surface === 'dark' ? 'on-dark' : 'secondary'} external>
+              Lihat Lokasi Agenda
+            </ButtonLink>
+          </div>
+        )}
+        {compact && (
+          <a href="/agenda" class="tk-event-detail-link">
+            Detail agenda &rarr;
+          </a>
+        )}
+      </div>
+    </article>
+  </Card>
+)}
+
+<script>
+  import { resolveEventBannerDisplay } from '../utils/event';
+  import type { EventStatus } from '../data/events';
+
+  document.querySelectorAll<HTMLElement>('[data-event-banner]').forEach((el) => {
+    const start = el.getAttribute('data-event-start');
+    const end = el.getAttribute('data-event-end');
+    const status = (el.getAttribute('data-event-status') ?? 'planned') as EventStatus;
+    const dateLabel = el.getAttribute('data-event-date');
+    const timeLabel = el.getAttribute('data-event-time');
+    if (!start || !end) return;
+
+    const resolved = resolveEventBannerDisplay(
+      { start, end, status },
+      dateLabel && timeLabel ? { dateLabel, timeLabel } : null,
+      new Date()
+    );
+    if (!resolved) return;
+
+    const badge = el.querySelector<HTMLElement>('[data-event-badge]');
+    if (badge) badge.textContent = resolved.badgeText;
+
+    const note = el.querySelector<HTMLElement>('[data-event-note]');
+    if (note) note.textContent = resolved.noteText;
+
+    const cta = el.querySelector<HTMLElement>('[data-event-cta]');
+    if (cta) cta.hidden = resolved.hideMapCta;
+  });
+</script>
+
+<style>
+  .tk-event {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-event-main {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-event-header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-event-venue {
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-event-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-event-time {
+    font-size: var(--tk-text-base);
+    font-weight: 500;
+  }
+
+  .tk-event-note {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-event-side {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-event-side:empty {
+    display: none;
+  }
+
+  .tk-event-detail-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tk-tap-min);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+    white-space: nowrap;
+  }
+
+  @media (min-width: 48rem) {
+    .tk-event--compact {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--tk-space-5);
+    }
+  }
+</style>

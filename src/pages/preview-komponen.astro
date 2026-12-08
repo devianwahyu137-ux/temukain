@@ -1,0 +1,218 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Card from '../components/Card.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import EmptyState from '../components/EmptyState.astro';
+import Logo from '../components/Logo.astro';
+import MediaImage from '../components/MediaImage.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ProductCategory from '../components/ProductCategory.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import StatusText from '../components/StatusText.astro';
+import { businessConfig } from '../config/business';
+import { categoryGuides, type CatalogItem } from '../data/catalog';
+import { getActiveSocialChannels, getChannelRegistry } from '../utils/links';
+
+const previewSampleItems: CatalogItem[] = [
+  {
+    publicId: 'TK-PREV-001',
+    name: 'Batik Katun Soga Parang Klasik Edisi Terbatas Dengan Nama Panjang',
+    category: 'batik',
+    motif: 'Parang',
+    color: 'Soga',
+    material: 'Katun Prima',
+    dimensions: '200 x 115 cm',
+    price: 120000,
+    availability: 'available',
+    bundleEligible: true,
+    imagePaths: [],
+    published: true,
+  },
+  {
+    publicId: 'TK-PREV-002',
+    name: 'Kain Lurik Tenun Tradisional',
+    category: 'lurik',
+    motif: 'Garis Tenun',
+    color: 'Cokelat & Hijau',
+    material: 'Katun Tenun',
+    dimensions: '200 x 110 cm',
+    price: 110000,
+    availability: 'sold_out',
+    bundleEligible: false,
+    imagePaths: [],
+    published: true,
+  },
+];
+
+const registry = getChannelRegistry(businessConfig.links);
+const previewActiveSocials = getActiveSocialChannels({
+  ...businessConfig.links,
+  whatsapp: { ...businessConfig.links.whatsapp, status: 'verified' },
+  instagram: { ...businessConfig.links.instagram, status: 'verified' },
+  facebook: { value: 'https://www.facebook.com/temukain', status: 'verified', label: 'Facebook', account: 'Temu Kain', icon: 'facebook' },
+  tiktok: { value: 'https://www.tiktok.com/@temukain_', status: 'verified', label: 'TikTok', account: '@temukain_', icon: 'tiktok' },
+});
+---
+
+<BaseLayout title="Preview Komponen Internal — Temu Kain" noindex>
+  <div class="tk-preview">
+    <SectionHeading
+      level="h1"
+      eyebrow="Internal Only — Tidak Dipublikasikan"
+      title="Design System & Komponen Dasar"
+      lead="Variasi terang/gelap, ukuran logo, status, empty state, serta state focus dan disabled."
+    />
+
+    <Card padding="lg">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Logo" title="Proporsi & Varian Logo Resmi" />
+        <div class="tk-row">
+          <Logo variant="horizontal" size="md" />
+          <Logo variant="icon" size="md" />
+        </div>
+        <div class="tk-row">
+          <Logo size="sm" />
+          <Logo size="md" />
+          <Logo size="lg" />
+        </div>
+      </div>
+    </Card>
+
+    <Card padding="lg">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Shared R03" title="ProductCategory & ContactCTA" />
+        <ProductCategory category={categoryGuides[0]} variant="row" />
+        <ContactCTA context="umum" />
+      </div>
+    </Card>
+
+    <Card padding="lg">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Preview State B R05" title="ProductCard (4:5 Placeholder, Long Name & Sold Out)" />
+        <div class="tk-row tk-row--stretch">
+          {previewSampleItems.map((item) => (
+            <div class="tk-preview-product-slot">
+              <ProductCard item={item} />
+            </div>
+          ))}
+        </div>
+      </div>
+    </Card>
+
+    <Card surface="light" padding="lg">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Surface Terang" title="Button, Status & Focus" />
+        <div class="tk-row">
+          <ButtonLink href="#main-content" variant="primary">Primary Action</ButtonLink>
+          <ButtonLink href="#main-content" variant="secondary">Secondary Action</ButtonLink>
+          <ButtonLink variant="primary" disabled>Disabled State</ButtonLink>
+        </div>
+        <div class="tk-row">
+          <StatusText tone="neutral">Neutral</StatusText>
+          <StatusText tone="planned">Terencana</StatusText>
+          <StatusText tone="available">Tersedia</StatusText>
+          <StatusText tone="muted">Pending</StatusText>
+        </div>
+      </div>
+    </Card>
+
+    <Card surface="dark" padding="lg">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Surface Gelap" title="Kontras Deep Forest" />
+        <p>Teks isi menggunakan Natural Cotton di atas latar Deep Forest untuk kontras tinggi.</p>
+        <div class="tk-row">
+          <ButtonLink href="#main-content" variant="on-dark">Aksi di Latar Gelap</ButtonLink>
+          <ButtonLink variant="on-dark" disabled>Disabled di Latar Gelap</ButtonLink>
+        </div>
+      </div>
+    </Card>
+
+    <EmptyState
+      title="Koleksi sedang disiapkan"
+      message="Contoh empty state yang tenang saat data katalog atau foto asli belum tersedia."
+    >
+      <ButtonLink href="/" variant="secondary">Kembali ke Beranda</ButtonLink>
+    </EmptyState>
+
+    <Card padding="md">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Media" title="MediaImage Component" />
+        <div class="tk-media-box">
+          <MediaImage
+            src="/brand/temu-kain-logo-sm.png"
+            alt="Contoh MediaImage menggunakan aset logo resmi"
+            width={240}
+            height={240}
+            ratio="1/1"
+            caption="Contoh frame 1:1 dengan caption dan dimensi eksplisit."
+          />
+        </div>
+      </div>
+    </Card>
+
+    <Card padding="md">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="Preview Kontak Internal" title="Registry Kanal & SocialLinks" />
+        <ul>
+          {registry.map((item) => (
+            <li>
+              <strong>{item.label}</strong> ({item.account}) — status: <code>{item.status}</code>
+              {item.rawValue ? ` · ${item.rawValue}` : ''}
+            </li>
+          ))}
+        </ul>
+        <p>Preview tampilan `SocialLinks` bila seluruh kanal sudah aktif (mode ikon &amp; mode berlabel):</p>
+        <SocialLinks channels={previewActiveSocials} />
+        <SocialLinks channels={previewActiveSocials} showAccountLabel />
+        <div class="tk-row">
+          <BrandIcon name="map-pin" size={22} />
+          <BrandIcon name="calendar" size={22} />
+          <BrandIcon name="arrow-right" size={22} />
+          <BrandIcon name="scissors" size={22} />
+        </div>
+      </div>
+    </Card>
+
+    <Card surface="dark" padding="md">
+      <div class="tk-stack">
+        <SectionHeading eyebrow="SocialLinks Dark" title="Kontras Ikon Sosial di Latar Gelap" />
+        <SocialLinks channels={previewActiveSocials} surface="dark" />
+      </div>
+    </Card>
+  </div>
+</BaseLayout>
+
+<style>
+  .tk-preview {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-6);
+  }
+
+  .tk-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-row--stretch {
+    align-items: stretch;
+  }
+
+  .tk-preview-product-slot {
+    width: min(17rem, 100%);
+    display: flex;
+  }
+
+  .tk-preview-product-slot > :global(*) {
+    width: 100%;
+  }
+
+  .tk-media-box {
+    max-width: 15rem;
+  }
+</style>

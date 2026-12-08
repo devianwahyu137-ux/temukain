@@ -1,0 +1,509 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Card from '../components/Card.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import EmptyState from '../components/EmptyState.astro';
+import ProductCard from '../components/ProductCard.astro';
+import ProductCategory from '../components/ProductCategory.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StatusText from '../components/StatusText.astro';
+import { businessConfig } from '../config/business';
+import {
+  categoryGuides,
+  getCatalogTimestamp,
+  getPublishedCatalogItems,
+  publicCatalog,
+} from '../data/catalog';
+import { formatRupiah } from '../utils/format';
+import { buildWhatsappContextUrl, getVerifiedPlatformUrl } from '../utils/links';
+
+const { bundle, links, brand } = businessConfig;
+const publishedItems = getPublishedCatalogItems(publicCatalog);
+const hasProducts = publishedItems.length > 0;
+const waUrl = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
+const bundleWaUrl = waUrl ? buildWhatsappContextUrl(waUrl, 'bundle') : null;
+
+const mainCategories = categoryGuides.slice(0, 4);
+const hematCategory = categoryGuides.find((cat) => cat.id === 'hemat');
+
+const catalogTimestamp = getCatalogTimestamp(publicCatalog);
+const updatedLabel = catalogTimestamp
+  ? new Intl.DateTimeFormat('id-ID', {
+      dateStyle: 'long',
+      timeStyle: 'short',
+      timeZone: brand.timezone,
+    }).format(new Date(catalogTimestamp)) + ' WIB'
+  : null;
+---
+
+<BaseLayout
+  title={`Koleksi & Harga — ${brand.name}`}
+  description="Panduan kategori kain batik, lurik, kemeja, baju siap pakai, koleksi hemat, dan informasi paket Temu Kain."
+>
+  <div class="tk-koleksi">
+    <SectionHeading
+      level="h1"
+      eyebrow="Koleksi & Harga Acuan"
+      title="Kain & Busana Temu Kain"
+      lead="Seluruh harga tercantum per satuan sesuai jenis produk. Ketersediaan motif dan stok perlu dikonfirmasi langsung."
+    />
+
+    <p class="tk-catalog-meta">
+      {updatedLabel
+        ? `Pembaruan koleksi: ${updatedLabel} · Tanyakan ketersediaan sebelum memesan.`
+        : 'Pilihan motif terbaru dapat ditanyakan langsung kepada tim Temu Kain.'}
+    </p>
+
+    <section class="tk-filter-bar" aria-label="Filter dan pencarian koleksi">
+      <div class="tk-filter-chips" role="group" aria-label="Filter kategori">
+        <button type="button" class="tk-chip is-active" data-filter-cat="all" aria-pressed="true">
+          Semua
+        </button>
+        {categoryGuides.map((cat) => (
+          <button type="button" class="tk-chip" data-filter-cat={cat.id} aria-pressed="false">
+            {cat.label}
+          </button>
+        ))}
+      </div>
+
+      {hasProducts && (
+        <div class="tk-search-controls">
+          <div class="tk-search-box">
+            <label for="catalog-search" class="tk-sr-only">Cari motif atau kode</label>
+            <input
+              id="catalog-search"
+              type="search"
+              placeholder="Cari motif atau kode"
+              autocomplete="off"
+              data-catalog-search
+            />
+          </div>
+          <button type="button" class="tk-reset-btn" hidden data-filter-reset>
+            Reset
+          </button>
+        </div>
+      )}
+    </section>
+
+    <section aria-labelledby="kategori-heading" class="tk-section">
+      <div class="tk-section-head">
+        <h2 id="kategori-heading" class="tk-subheading">Kategori Utama</h2>
+        <p class="tk-one-price-note">Koleksi Batik Katun: satu harga {formatRupiah(mainCategories[0].price)}/potong.</p>
+      </div>
+
+      <div class="tk-cat-grid">
+        {mainCategories.map((cat) => (
+          <div
+            class="tk-cat-slot"
+            data-category-card
+            data-category={cat.id}
+            data-search={`${cat.label} ${cat.description} ${cat.id}`.toLowerCase()}
+          >
+            <ProductCategory category={cat} variant="card" />
+          </div>
+        ))}
+      </div>
+
+      {hematCategory && (
+        <div
+          class="tk-strip tk-hemat-strip"
+          data-category-card
+          data-category={hematCategory.id}
+          data-search={`${hematCategory.label} ${hematCategory.description} ${hematCategory.id}`.toLowerCase()}
+        >
+          <div class="tk-hemat-main">
+            <p class="tk-hemat-eyebrow">Penawaran Khusus</p>
+            <h3 class="tk-hemat-title">{hematCategory.label}</h3>
+            <p class="tk-hemat-desc">{hematCategory.description}</p>
+          </div>
+          <div class="tk-hemat-side">
+            <strong class="tk-hemat-price">
+              {formatRupiah(hematCategory.price)}
+              <span class="tk-hemat-unit"> / {hematCategory.unit}</span>
+            </strong>
+          </div>
+        </div>
+      )}
+    </section>
+
+    <section aria-labelledby="bundle-heading" class="tk-section">
+      <Card surface="dark" padding="lg">
+        <div class="tk-bundle">
+          <div class="tk-bundle-main">
+            <StatusText tone="neutral">
+              {bundle.status === 'active' ? 'Promo Paket Aktif' : 'Tanyakan ketersediaan paket'}
+            </StatusText>
+            <h2 id="bundle-heading" class="tk-bundle-title">
+              Paket {bundle.quantity} Kain Batik Bertanda — {formatRupiah(bundle.price)}
+            </h2>
+            <p class="tk-bundle-saving">
+              Hemat {formatRupiah(bundle.saving)} dari 2 &times;{' '}
+              {formatRupiah((bundle.price + bundle.saving) / 2)} ({formatRupiah(bundle.price + bundle.saving)}).
+            </p>
+            <p class="tk-bundle-desc">
+              Syarat: berlaku khusus untuk dua kain batik bertanda dan tidak dapat digabungkan
+              dengan promo lain. Ketersediaan paket perlu dikonfirmasi terlebih dahulu.
+            </p>
+          </div>
+
+          <div class="tk-bundle-cta">
+            {bundleWaUrl ? (
+              <ButtonLink href={bundleWaUrl} variant="on-dark" external>
+                <BrandIcon name="whatsapp" size={18} />
+                <span>Tanya Paket Ini</span>
+              </ButtonLink>
+            ) : (
+              <ButtonLink href="/kontak" variant="on-dark">
+                <BrandIcon name="map-pin" size={18} />
+                <span>Tanyakan di Workshop</span>
+              </ButtonLink>
+            )}
+          </div>
+        </div>
+      </Card>
+    </section>
+
+    <section aria-labelledby="produk-heading" class="tk-section">
+      <h2 id="produk-heading" class="tk-subheading">Pilihan Produk</h2>
+
+      {hasProducts ? (
+        <div class="tk-product-grid">
+          {publishedItems.map((item) => (
+            <ProductCard item={item} />
+          ))}
+        </div>
+      ) : (
+        <div data-empty-catalog>
+          <EmptyState
+            title="Hubungi kami untuk pilihan motif dan ketersediaan"
+            message="Pilihan motif batik dan lurik tersedia sesuai stok workshop. Silakan hubungi kami atau kunjungi workshop untuk melihat koleksi yang sedang tersedia."
+          >
+            <ContactCTA context="umum" labelOverride="Tanyakan Motif via WhatsApp" />
+          </EmptyState>
+        </div>
+      )}
+
+      <div hidden data-filter-empty role="status" aria-live="polite">
+        <EmptyState
+          title="Tidak ada kategori atau produk yang cocok"
+          message="Coba ubah kata kunci pencarian atau tampilkan semua kategori."
+        >
+          <button type="button" class="tk-reset-btn" data-filter-reset-inline>
+            Tampilkan Semua
+          </button>
+        </EmptyState>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-filter-cat]'));
+  const searchInput = document.querySelector<HTMLInputElement>('[data-catalog-search]');
+  const resetBtns = Array.from(
+    document.querySelectorAll<HTMLButtonElement>('[data-filter-reset], [data-filter-reset-inline]')
+  );
+  const categoryCards = Array.from(document.querySelectorAll<HTMLElement>('[data-category-card]'));
+  const productCards = Array.from(document.querySelectorAll<HTMLElement>('[data-catalog-card]'));
+  const emptyNotice = document.querySelector<HTMLElement>('[data-filter-empty]');
+  const emptyCatalog = document.querySelector<HTMLElement>('[data-empty-catalog]');
+
+  let activeCat = 'all';
+
+  function updateResetVisibility() {
+    const hasActiveFilter = activeCat !== 'all' || Boolean(searchInput?.value.trim());
+    resetBtns.forEach((btn) => {
+      if (btn.hasAttribute('data-filter-reset')) {
+        btn.hidden = !hasActiveFilter;
+      }
+    });
+  }
+
+  function applyFilters() {
+    const query = (searchInput?.value ?? '').trim().toLowerCase();
+    let visibleProducts = 0;
+    let visibleCategories = 0;
+
+    for (const card of categoryCards) {
+      const cat = card.getAttribute('data-category') ?? '';
+      const text = card.getAttribute('data-search') ?? '';
+      const matchesCat = activeCat === 'all' || cat === activeCat;
+      const matchesQuery = !query || text.includes(query);
+      const show = matchesCat && matchesQuery;
+      card.hidden = !show;
+      if (show) visibleCategories += 1;
+    }
+
+    for (const card of productCards) {
+      const cat = card.getAttribute('data-category') ?? '';
+      const text = card.getAttribute('data-search') ?? '';
+      const matchesCat = activeCat === 'all' || cat === activeCat;
+      const matchesQuery = !query || text.includes(query);
+      const show = matchesCat && matchesQuery;
+      card.hidden = !show;
+      if (show) visibleProducts += 1;
+    }
+
+    if (emptyNotice) {
+      const anyVisible = productCards.length > 0 ? visibleProducts > 0 : visibleCategories > 0;
+      emptyNotice.hidden = anyVisible;
+    }
+    if (emptyCatalog && productCards.length === 0) {
+      emptyCatalog.hidden = visibleCategories === 0;
+    }
+    updateResetVisibility();
+  }
+
+  function resetAll() {
+    activeCat = 'all';
+    if (searchInput) searchInput.value = '';
+    chips.forEach((btn) => {
+      const active = btn.getAttribute('data-filter-cat') === 'all';
+      btn.classList.toggle('is-active', active);
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    applyFilters();
+  }
+
+  chips.forEach((chip) => {
+    chip.addEventListener('click', () => {
+      activeCat = chip.getAttribute('data-filter-cat') ?? 'all';
+      chips.forEach((btn) => {
+        const active = btn === chip;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+      applyFilters();
+    });
+  });
+
+  searchInput?.addEventListener('input', applyFilters);
+  resetBtns.forEach((btn) => btn.addEventListener('click', resetAll));
+</script>
+
+<style>
+  .tk-koleksi {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-6);
+  }
+
+  .tk-catalog-meta {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-filter-bar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-filter-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-chip {
+    min-height: var(--tk-tap-min);
+    padding: 0.45rem 0.95rem;
+    border-radius: var(--tk-radius-pill);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-surface);
+    color: var(--tk-text);
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--tk-transition), color var(--tk-transition);
+  }
+
+  .tk-chip.is-active {
+    background-color: var(--tk-forest);
+    color: var(--tk-cotton);
+    border-color: var(--tk-forest);
+  }
+
+  .tk-search-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-search-box {
+    flex: 1 1 100%;
+  }
+
+  .tk-search-box input {
+    width: 100%;
+    min-height: var(--tk-tap-target);
+    padding: 0.55rem 0.9rem;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-surface);
+    color: var(--tk-text);
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-base);
+  }
+
+  .tk-reset-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: var(--tk-tap-min);
+    padding: 0.5rem 1rem;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-bg);
+    color: var(--tk-text);
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .tk-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-section-head {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-subheading {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-one-price-note {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-cat-grid,
+  .tk-product-grid {
+    display: grid;
+    gap: var(--tk-grid-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-cat-slot {
+    min-width: 0;
+  }
+
+  .tk-hemat-strip {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-hemat-eyebrow {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-hemat-title {
+    font-size: var(--tk-text-h3);
+    margin-top: 0.25rem;
+  }
+
+  .tk-hemat-desc {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+    margin-top: 0.25rem;
+  }
+
+  .tk-hemat-price {
+    font-size: var(--tk-text-lg);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+
+  .tk-hemat-unit {
+    font-size: var(--tk-text-xs);
+    font-weight: 400;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-bundle {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-bundle-main {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tk-space-2);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-bundle-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-bundle-saving {
+    font-weight: 600;
+    color: var(--tk-gold-on-dark);
+  }
+
+  .tk-bundle-desc {
+    color: var(--tk-text-muted);
+    font-size: var(--tk-text-sm);
+  }
+
+  @media (min-width: 23.4375rem) {
+    .tk-cat-grid,
+    .tk-product-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .tk-filter-bar {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tk-search-box {
+      flex: 0 1 auto;
+      min-width: 15rem;
+    }
+
+    .tk-product-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tk-hemat-strip {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .tk-bundle {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .tk-cat-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

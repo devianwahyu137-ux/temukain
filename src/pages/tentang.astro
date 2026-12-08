@@ -1,0 +1,210 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Logo from '../components/Logo.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { businessConfig } from '../config/business';
+
+const { brand } = businessConfig;
+---
+
+<BaseLayout
+  title={`Tentang ${brand.name} — ${brand.descriptor}`}
+  description="Mengenal Temu Kain: usaha kain dan jahit keluarga di Wonosari, Gunungkidul yang memadukan kain batik, lurik, dan layanan jahit custom."
+>
+  <div class="tk-tentang">
+    <section class="tk-tentang-hero" aria-labelledby="tentang-hero-title">
+      <div class="tk-tentang-story">
+        <SectionHeading
+          id="tentang-hero-title"
+          level="h1"
+          eyebrow={brand.descriptor}
+          title={`Tentang ${brand.name}`}
+          lead={brand.tagline}
+        />
+        <p class="tk-story-body">
+          Temu Kain adalah usaha keluarga di Wukirsari, Baleharjo, Wonosari, Gunungkidul yang
+          menghadirkan koleksi kain batik katun, lurik tenun, busana siap pakai, serta layanan jahit
+          custom.
+        </p>
+        <p class="tk-story-body">
+          Berangkat dari semangat <em>"{brand.salesTagline}"</em>, kami ingin memudahkan Anda
+          menemukan kain yang akrab di keseharian sekaligus menjahitkannya dengan potongan yang pas
+          untuk aktivitas harian, acara keluarga, hingga seragam kelompok.
+        </p>
+      </div>
+
+      <figure class="tk-story-figure">
+        <div class="tk-story-mark">
+          <Logo size="md" eager harmonize={false} alt={`${brand.name} — ${brand.descriptor}`} />
+        </div>
+        <figcaption class="tk-story-caption">
+          Wonosari, Gunungkidul · Kain Pilihan &amp; Jahit Keluarga
+        </figcaption>
+      </figure>
+    </section>
+
+    <section class="tk-tentang-pillars" aria-label="Dua fokus utama Temu Kain">
+      <article class="tk-pillar">
+        <h2 id="pilar-koleksi-heading" class="tk-pillar-title">Pengembangan Koleksi Kain</h2>
+        <p class="tk-pillar-body">
+          Menghadirkan pilihan batik katun, lurik, kemeja dan baju siap pakai, serta koleksi hemat
+          bertanda dengan pendekatan harga yang jelas dan terjangkau.
+        </p>
+        <a href="/koleksi" class="tk-pillar-link">
+          <span>Lihat Koleksi Kain</span>
+          <BrandIcon name="arrow-right" size={16} />
+        </a>
+      </article>
+
+      <article class="tk-pillar">
+        <h2 class="tk-pillar-title">Layanan Jahit &amp; Konsultasi Terbuka</h2>
+        <p class="tk-pillar-body">
+          Anda dapat memilih kain dari koleksi Temu Kain atau membawa bahan sendiri, berdiskusi
+          gratis soal model, lalu menyepakati biaya dan waktu pengerjaan bersama.
+        </p>
+        <a href="/jahit" class="tk-pillar-link">
+          <span>Pelajari Layanan Jahit</span>
+          <BrandIcon name="arrow-right" size={16} />
+        </a>
+      </article>
+    </section>
+
+    <section id="workshop" class="tk-strip tk-workshop-band" aria-labelledby="workshop-heading">
+      <div class="tk-workshop-copy">
+        <h2 id="workshop-heading" class="tk-workshop-title">Dokumentasi workshop kami</h2>
+        <p class="tk-story-body">
+          Foto suasana workshop Temu Kain di Wukirsari, Baleharjo, Wonosari akan kami tambahkan
+          bertahap saat dokumentasi resmi tersedia. Sementara itu, Anda dapat melihat koleksi
+          kain, alur layanan jahit, maupun agenda kunjungan terdekat kami.
+        </p>
+      </div>
+      <div class="tk-actions">
+        <ButtonLink href="/koleksi" variant="primary">Lihat Koleksi</ButtonLink>
+        <ButtonLink href="/jahit" variant="secondary">Layanan Jahit</ButtonLink>
+        <ButtonLink href="/agenda" variant="secondary">Lihat Agenda</ButtonLink>
+        <ButtonLink href="/kontak#lokasi" variant="secondary">Lokasi Workshop</ButtonLink>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tk-tentang {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-section-gap);
+  }
+
+  .tk-tentang-hero {
+    display: grid;
+    gap: var(--tk-space-6);
+    align-items: center;
+    padding-bottom: var(--tk-space-6);
+    border-bottom: 1px solid var(--tk-border);
+  }
+
+  .tk-tentang-story {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+    min-width: 0;
+  }
+
+  .tk-story-body {
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-story-figure {
+    margin: 0;
+    padding: var(--tk-space-5);
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+    background-color: #f4ece1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--tk-space-3);
+    text-align: center;
+  }
+
+  .tk-story-mark {
+    display: flex;
+    justify-content: center;
+  }
+
+  .tk-story-caption {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+    letter-spacing: 0.06em;
+  }
+
+  .tk-tentang-pillars {
+    display: grid;
+    gap: var(--tk-grid-gap);
+  }
+
+  .tk-pillar {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+    padding-top: var(--tk-space-4);
+    border-top: 2px solid var(--tk-accent-line);
+    min-width: 0;
+  }
+
+  .tk-pillar-title {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-pillar-body {
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-pillar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: var(--tk-tap-min);
+    width: fit-content;
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+  }
+
+  .tk-workshop-band {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-workshop-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-workshop-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+  }
+
+  @media (min-width: 48rem) {
+    .tk-tentang-hero {
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+    }
+
+    .tk-tentang-pillars {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--tk-space-7);
+    }
+  }
+</style>

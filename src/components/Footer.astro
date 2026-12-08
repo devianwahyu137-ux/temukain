@@ -1,0 +1,151 @@
+---
+import Logo from './Logo.astro';
+import SocialLinks from './SocialLinks.astro';
+import { businessConfig } from '../config/business';
+import { getActiveNavigation } from '../config/navigation';
+import { getVerifiedPlatformUrl } from '../utils/links';
+
+const { brand, links } = businessConfig;
+const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
+const footerLinks = getActiveNavigation();
+const currentYear = Math.max(2026, new Date().getFullYear());
+const currentPath = Astro.url.pathname;
+---
+
+<footer class="tk-footer">
+  <div class="tk-container tk-footer-inner">
+    <div class="tk-footer-brand-col">
+      <a href="/" class="tk-footer-logo-link">
+        <Logo variant="horizontal" size="sm" eager harmonize={false} alt="" />
+        <span class="tk-sr-only">{brand.name} — Beranda</span>
+      </a>
+      <p class="tk-footer-tagline">{brand.tagline}</p>
+      <p class="tk-footer-address">{brand.address}</p>
+      {mapsUrl && (
+        <p class="tk-footer-map-wrap">
+          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" class="tk-footer-link">
+            Lihat Lokasi di Google Maps
+          </a>
+        </p>
+      )}
+    </div>
+
+    <div class="tk-footer-nav-col">
+      <nav aria-label="Navigasi footer">
+        <ul class="tk-footer-nav-list">
+          {footerLinks.map((item) => (
+            <li>
+              <a
+                href={item.href}
+                class="tk-footer-link"
+                aria-current={currentPath === item.href ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            </li>
+          ))}
+        </ul>
+      </nav>
+      <SocialLinks ariaLabel="Media sosial Temu Kain di footer" />
+      <p class="tk-footer-copy">&copy; {currentYear} {brand.name}. Seluruh hak cipta dilindungi.</p>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .tk-footer {
+    border-top: 1px solid var(--tk-border);
+    padding-top: var(--tk-space-7);
+    padding-bottom: max(var(--tk-space-7), env(safe-area-inset-bottom));
+    background-color: var(--tk-surface);
+    color: var(--tk-text);
+  }
+
+  .tk-footer-inner {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-5);
+  }
+
+  .tk-footer-brand-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-footer-logo-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tk-tap-min);
+    width: fit-content;
+  }
+
+  .tk-footer-tagline {
+    font-family: var(--tk-font-serif);
+    font-style: italic;
+    font-size: var(--tk-text-lg);
+    color: var(--tk-text);
+  }
+
+  .tk-footer-address {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-footer-nav-col {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-footer-nav-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-1) var(--tk-space-3);
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .tk-footer-link {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: var(--tk-tap-min);
+    min-height: var(--tk-tap-min);
+    padding-inline: var(--tk-space-1);
+    font-size: var(--tk-text-sm);
+    font-weight: 500;
+    text-decoration: none;
+    text-underline-offset: 0.25em;
+  }
+
+  .tk-footer-link:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+  }
+
+  .tk-footer-link[aria-current='page'] {
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+  }
+
+  .tk-footer-copy {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .tk-footer-inner {
+      flex-direction: row;
+      justify-content: space-between;
+      align-items: flex-end;
+    }
+
+    .tk-footer-nav-col {
+      align-items: flex-end;
+    }
+  }
+</style>

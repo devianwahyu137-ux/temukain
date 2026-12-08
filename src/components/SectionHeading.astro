@@ -1,0 +1,61 @@
+---
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title: string;
+  lead?: string;
+  level?: 'h1' | 'h2';
+}
+
+const { id, eyebrow, title, lead, level = 'h2' } = Astro.props;
+const Heading = level;
+---
+
+<div class="tk-section-heading">
+  {eyebrow && <p class="tk-eyebrow">{eyebrow}</p>}
+  <Heading id={id} class:list={['tk-heading', level === 'h1' ? 'tk-heading--xl' : 'tk-heading--lg']}>
+    {title}
+  </Heading>
+  <span class="tk-rule" aria-hidden="true"></span>
+  {lead && <p class="tk-lead">{lead}</p>}
+</div>
+
+<style>
+  .tk-section-heading {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-eyebrow {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-heading--xl {
+    font-size: var(--tk-text-2xl);
+    line-height: 1.08;
+  }
+
+  .tk-heading--lg {
+    font-size: var(--tk-text-xl);
+    line-height: 1.14;
+  }
+
+  .tk-rule {
+    display: block;
+    width: 3rem;
+    height: 2px;
+    background-color: var(--tk-accent-line);
+    margin-block: var(--tk-space-1);
+  }
+
+  .tk-lead {
+    font-size: var(--tk-text-base);
+    color: var(--tk-text-muted);
+  }
+</style>

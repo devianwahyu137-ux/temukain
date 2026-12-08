@@ -1,0 +1,68 @@
+{
+  "brand": {
+    "name": "Temu Kain",
+    "descriptor": "Batik · Lurik · Jahit",
+    "tagline": "Dari kain menjadi cerita.",
+    "salesTagline": "Pilih kainnya, kami jahitkan.",
+    "address": "Wukirsari, Baleharjo, Wonosari, Gunungkidul, DI Yogyakarta",
+    "timezone": "Asia/Jakarta",
+    "logoSource": null
+  },
+  "links": {
+    "whatsapp": {
+      "value": "https://wa.me/628813858262",
+      "status": "pending_verification"
+    },
+    "instagram": {
+      "value": "https://www.instagram.com/temukain_/",
+      "status": "pending_verification"
+    },
+    "facebook": {
+      "value": null,
+      "status": "pending"
+    },
+    "tiktok": {
+      "value": null,
+      "status": "pending"
+    },
+    "googleMaps": {
+      "value": null,
+      "status": "pending"
+    },
+    "productionUrl": {
+      "value": null,
+      "status": "pending"
+    },
+    "catalogExternal": {
+      "value": null,
+      "status": "pending"
+    },
+    "tailoringCatalogExternal": {
+      "value": null,
+      "status": "pending"
+    }
+  },
+  "event": {
+    "title": "Halo, Wonosari!",
+    "location": "CFD Alun-Alun Wonosari",
+    "start": "2026-12-13T06:00:00+07:00",
+    "end": "2026-12-13T10:00:00+07:00",
+    "status": "planned",
+    "mapsUrl": null
+  },
+  "prices": {
+    "batik": 120000,
+    "lurik": 110000,
+    "kemeja": 80000,
+    "baju": 70000,
+    "hemat": 60000
+  },
+  "bundle": {
+    "quantity": 2,
+    "price": 230000,
+    "saving": 10000,
+    "markedOnly": true,
+    "stackable": false,
+    "status": "pending_availability"
+  }
+}

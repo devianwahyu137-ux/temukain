@@ -1,0 +1,205 @@
+---
+import ButtonLink from './ButtonLink.astro';
+import Card from './Card.astro';
+import MediaImage from './MediaImage.astro';
+import StatusText from './StatusText.astro';
+import { businessConfig } from '../config/business';
+import { buildWhatsappProductUrl, type CatalogItem } from '../data/catalog';
+import { formatRupiah } from '../utils/format';
+import { getVerifiedPlatformUrl } from '../utils/links';
+
+interface Props {
+  item: CatalogItem;
+}
+
+const { item } = Astro.props;
+const waBase = getVerifiedPlatformUrl('whatsapp', businessConfig.links.whatsapp);
+const waUrl =
+  waBase && item.availability !== 'sold_out'
+    ? buildWhatsappProductUrl(waBase, item)
+    : null;
+
+const statusMap = {
+  available: { label: 'Tersedia', tone: 'available' as const },
+  ask: { label: 'Tanyakan ketersediaan', tone: 'neutral' as const },
+  sold_out: { label: 'Stok Habis', tone: 'muted' as const },
+};
+
+const statusInfo = statusMap[item.availability];
+const searchIndex = [
+  item.name,
+  item.publicId,
+  item.motif ?? '',
+  item.color ?? '',
+  item.material ?? '',
+  item.category,
+]
+  .join(' ')
+  .toLowerCase();
+---
+
+<div
+  class="tk-product-wrap"
+  data-catalog-card
+  data-category={item.category}
+  data-search={searchIndex}
+>
+  <Card padding="md">
+    <article class="tk-product">
+      {item.imagePaths[0] ? (
+        <MediaImage
+          src={item.imagePaths[0]}
+          alt={item.name}
+          width={400}
+          height={500}
+          ratio="4/5"
+        />
+      ) : (
+        <div class="tk-product-no-photo" aria-hidden="true">
+          Foto produk belum tersedia
+        </div>
+      )}
+
+      <div class="tk-product-meta">
+        <StatusText tone={statusInfo.tone}>{statusInfo.label}</StatusText>
+        <span class="tk-product-code">{item.publicId}</span>
+      </div>
+
+      <h3 class="tk-product-title">{item.name}</h3>
+
+      <dl class="tk-product-specs">
+        {item.motif && (
+          <div>
+            <dt>Motif</dt>
+            <dd>{item.motif}</dd>
+          </div>
+        )}
+        {item.color && (
+          <div>
+            <dt>Warna</dt>
+            <dd>{item.color}</dd>
+          </div>
+        )}
+        {item.material && (
+          <div>
+            <dt>Bahan</dt>
+            <dd>{item.material}</dd>
+          </div>
+        )}
+        {(item.size || item.dimensions) && (
+          <div>
+            <dt>Ukuran</dt>
+            <dd>{item.size ?? item.dimensions}</dd>
+          </div>
+        )}
+      </dl>
+
+      <p class="tk-product-price">{formatRupiah(item.price)}</p>
+
+      <div class="tk-product-cta">
+        {item.availability === 'sold_out' ? (
+          <ButtonLink variant="secondary" disabled fullWidth>
+            Stok Habis
+          </ButtonLink>
+        ) : waUrl ? (
+          <ButtonLink href={waUrl} variant="primary" external fullWidth>
+            Tanya produk
+          </ButtonLink>
+        ) : (
+          <ButtonLink href="/kontak" variant="secondary" fullWidth>
+            Tanyakan di workshop
+          </ButtonLink>
+        )}
+      </div>
+    </article>
+  </Card>
+</div>
+
+<style>
+  .tk-product-wrap {
+    min-width: 0;
+    display: flex;
+  }
+
+  .tk-product-wrap > :global(.tk-card) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .tk-product {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+    min-width: 0;
+    height: 100%;
+  }
+
+  .tk-product-no-photo {
+    display: grid;
+    place-items: center;
+    aspect-ratio: 4 / 5;
+    border-radius: var(--tk-radius-sm);
+    border: 1px dashed var(--tk-border-strong);
+    background-color: var(--tk-bg);
+    color: var(--tk-text-muted);
+    font-size: var(--tk-text-xs);
+    text-align: center;
+    padding: var(--tk-space-4);
+  }
+
+  .tk-product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-product-code {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    color: var(--tk-text-muted);
+    overflow-wrap: anywhere;
+  }
+
+  .tk-product-title {
+    font-size: var(--tk-text-h3);
+    overflow-wrap: anywhere;
+  }
+
+  .tk-product-specs {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-1);
+    font-size: var(--tk-text-sm);
+  }
+
+  .tk-product-specs > div {
+    display: flex;
+    gap: var(--tk-space-2);
+    min-width: 0;
+  }
+
+  .tk-product-specs dt {
+    color: var(--tk-text-muted);
+    min-width: 4.5rem;
+    flex-shrink: 0;
+  }
+
+  .tk-product-specs dd {
+    margin: 0;
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+
+  .tk-product-price {
+    font-size: var(--tk-text-lg);
+    font-weight: 700;
+  }
+
+  .tk-product-cta {
+    margin-top: auto;
+  }
+</style>

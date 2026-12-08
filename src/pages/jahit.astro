@@ -1,0 +1,531 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Card from '../components/Card.astro';
+import ContactCTA from '../components/ContactCTA.astro';
+import EmptyState from '../components/EmptyState.astro';
+import MediaImage from '../components/MediaImage.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import StatusText from '../components/StatusText.astro';
+import { businessConfig } from '../config/business';
+import {
+  buildWhatsappModelUrl,
+  buildWhatsappTailoringUrl,
+  getModelReferenceLabel,
+  getPublishedTailoringModels,
+  tailoringCategories,
+  tailoringModels,
+  tailoringPaths,
+  tailoringSteps,
+} from '../data/tailoring';
+import { getPrimaryContactCta, getVerifiedPlatformUrl } from '../utils/links';
+
+const { brand, links } = businessConfig;
+const waBase = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
+const fallbackCta = getPrimaryContactCta(links, 'jahit');
+const publishedModels = getPublishedTailoringModels(tailoringModels);
+---
+
+<BaseLayout
+  title={`Layanan Jahit & Inspirasi Model — ${brand.name}`}
+  description="Layanan jahit custom, paket kain + jahit, seragam kelompok, dan busana keluarga Temu Kain dengan konsultasi model gratis."
+>
+  <div class="tk-jahit">
+    <section class="tk-jahit-hero" aria-labelledby="jahit-hero-title">
+      <div class="tk-jahit-hero-copy">
+        <p class="tk-hero-eyebrow">Layanan Jahit</p>
+        <h1 id="jahit-hero-title" class="tk-hero-title">Pilih Kainnya, Kami Jahitkan</h1>
+        <p class="tk-hero-benefit">
+          Busana rapi yang pas di badan dan selaras dengan karakter motif batik maupun lurik Anda.
+        </p>
+        <p class="tk-hero-lead">
+          Gratis konsultasi model. Biaya jahit disesuaikan dengan kebutuhan Anda; jadwal pengerjaan
+          disepakati bersama sebelum proses jahit dimulai.
+        </p>
+
+        <div class="tk-hero-actions">
+          <ContactCTA context="jahit" labelOverride="Konsultasi model" />
+          <ButtonLink href="/koleksi" variant="secondary">
+            <span>Lihat Koleksi Kain</span>
+            <BrandIcon name="arrow-right" size={18} />
+          </ButtonLink>
+        </div>
+      </div>
+
+      <aside class="tk-jahit-plaque" aria-label="Ringkasan layanan jahit Temu Kain">
+        <div class="tk-jahit-plaque-frame">
+          <span class="tk-jahit-plaque-icon">
+            <BrandIcon name="scissors" size={24} />
+          </span>
+          <p class="tk-jahit-plaque-quote">Pas di Badan, Selaras Kainnya</p>
+          <p class="tk-jahit-plaque-meta">
+            Konsultasi Model Gratis · Custom Harian, Keluarga &amp; Seragam
+          </p>
+        </div>
+      </aside>
+    </section>
+
+    <section class="tk-section" aria-labelledby="jalur-heading">
+      <h2 id="jalur-heading" class="tk-subheading">Dua Pilihan Memulai</h2>
+      <div class="tk-paths-grid">
+        {tailoringPaths.map((pathItem) => (
+          <article class="tk-strip tk-path-card">
+            <h3 class="tk-path-title">{pathItem.title}</h3>
+            <p class="tk-path-detail">{pathItem.detail}</p>
+            <a href={pathItem.linkHref} class="tk-path-link">
+              {pathItem.linkLabel} &rarr;
+            </a>
+          </article>
+        ))}
+      </div>
+    </section>
+
+    <section id="alur-jahit" class="tk-section" aria-labelledby="alur-heading">
+      <SectionHeading
+        id="alur-heading"
+        eyebrow="Alur Ringkas"
+        title="Empat Langkah Pemesanan Jahit"
+        lead="Proses yang jelas dari pemilihan kain hingga pengambilan busana."
+      />
+      <ol class="tk-stepper">
+        {tailoringSteps.map((item) => (
+          <li class="tk-step-item">
+            <span class="tk-step-num" aria-hidden="true">{item.number}</span>
+            <div class="tk-step-body">
+              <h3 class="tk-step-title">{item.title}</h3>
+              <p class="tk-step-detail">{item.detail}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section id="model-jahitan" class="tk-section" aria-labelledby="model-heading">
+      <SectionHeading
+        id="model-heading"
+        eyebrow="Enam Kategori"
+        title="Inspirasi Model Jahitan"
+        lead="Pilih kategori model sesuai acara dan kebutuhan Anda."
+      />
+
+      <div class="tk-cat-grid">
+        {tailoringCategories.map((cat) => (
+          <article class="tk-cat-item">
+            <div class="tk-cat-head">
+              <span class="tk-cat-code">{cat.code}</span>
+              <h3 class="tk-cat-name">{cat.name}</h3>
+            </div>
+            <p class="tk-cat-summary">{cat.summary}</p>
+          </article>
+        ))}
+      </div>
+
+      {publishedModels.length > 0 ? (
+        <div class="tk-models-grid">
+          {publishedModels.map((model) => {
+            const refLabel = getModelReferenceLabel(model);
+            return (
+              <Card padding="md">
+                <article class="tk-model-card">
+                  <MediaImage
+                    src={model.image}
+                    alt={model.alt}
+                    width={400}
+                    height={500}
+                    ratio="4/5"
+                    caption={refLabel ?? undefined}
+                  />
+                  <div class="tk-model-meta">
+                    <span class="tk-cat-code">{model.code}</span>
+                    {refLabel && <StatusText tone="muted">Referensi</StatusText>}
+                  </div>
+                  <h3 class="tk-model-name">{model.name}</h3>
+                  {waBase ? (
+                    <ButtonLink href={buildWhatsappModelUrl(waBase, model)} variant="secondary" external fullWidth>
+                      Konsultasi Model Ini
+                    </ButtonLink>
+                  ) : (
+                    <ButtonLink href="/kontak" variant="secondary" fullWidth>
+                      Tanyakan di Workshop
+                    </ButtonLink>
+                  )}
+                </article>
+              </Card>
+            );
+          })}
+        </div>
+      ) : (
+        <EmptyState
+          title="Contoh model dapat dilihat saat konsultasi"
+          message="Foto referensi model Temu Kain akan ditambahkan bertahap. Silakan berdiskusi langsung mengenai potongan dan bahan yang sesuai."
+        >
+          <ContactCTA context="jahit" labelOverride="Konsultasi model" />
+        </EmptyState>
+      )}
+    </section>
+
+    <section id="seragam" class="tk-section" aria-labelledby="seragam-heading">
+      <Card surface="dark" padding="lg">
+        <div class="tk-seragam">
+          <StatusText tone="neutral">Kelompok &amp; Keluarga</StatusText>
+          <h2 id="seragam-heading" class="tk-seragam-title">
+            Seragam Kelompok &amp; Busana Keluarga / Couple
+          </h2>
+          <p class="tk-seragam-desc">
+            Tersedia layanan paket kain + jahit maupun jahit custom untuk seragam kelompok serta
+            busana keluarga/couple. Pengukuran dan penawaran disesuaikan langsung saat konsultasi.
+          </p>
+
+          {waBase ? (
+            <div class="tk-seragam-actions">
+              <ButtonLink href={buildWhatsappTailoringUrl(waBase, 'seragam')} variant="on-dark" external>
+                <BrandIcon name="whatsapp" size={18} />
+                <span>Konsultasi Seragam</span>
+              </ButtonLink>
+              <ButtonLink href={buildWhatsappTailoringUrl(waBase, 'keluarga')} variant="on-dark" external>
+                <BrandIcon name="whatsapp" size={18} />
+                <span>Konsultasi Busana Keluarga</span>
+              </ButtonLink>
+            </div>
+          ) : (
+            <ButtonLink
+              href={fallbackCta.href}
+              variant="on-dark"
+              external={fallbackCta.external}
+            >
+              <BrandIcon name="map-pin" size={18} />
+              <span>{fallbackCta.label}</span>
+            </ButtonLink>
+          )}
+        </div>
+      </Card>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tk-jahit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-section-gap);
+  }
+
+  /* Hero */
+  .tk-jahit-hero {
+    display: grid;
+    gap: var(--tk-space-5);
+    align-items: center;
+    padding-bottom: var(--tk-space-6);
+    border-bottom: 1px solid var(--tk-border);
+  }
+
+  .tk-jahit-hero-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+    min-width: 0;
+  }
+
+  .tk-hero-eyebrow {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-hero-title {
+    font-size: var(--tk-text-2xl);
+    line-height: 1.08;
+  }
+
+  .tk-hero-benefit {
+    font-size: var(--tk-text-lg);
+    font-weight: 600;
+    color: var(--tk-text);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-hero-lead {
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-hero-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+    margin-top: var(--tk-space-1);
+  }
+
+  .tk-hero-actions > :global(*) {
+    flex: 1 1 100%;
+  }
+
+  .tk-jahit-plaque {
+    min-width: 0;
+    padding: var(--tk-space-4);
+    border-radius: var(--tk-radius-md);
+    background-color: var(--tk-surface);
+    border: 1px solid var(--tk-border);
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(41, 62, 53, 0.03) 0 1px,
+      transparent 1px 18px
+    );
+  }
+
+  .tk-jahit-plaque-frame {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--tk-space-3);
+    padding: var(--tk-space-4);
+    border: 1px solid rgba(183, 154, 103, 0.55);
+    border-radius: var(--tk-radius-sm);
+    height: 100%;
+  }
+
+  .tk-jahit-plaque-icon {
+    color: var(--tk-soga);
+  }
+
+  .tk-jahit-plaque-quote {
+    font-family: var(--tk-font-serif);
+    font-style: italic;
+    font-weight: 500;
+    font-size: clamp(1.375rem, 2.2vw, 2rem);
+    line-height: 1.15;
+  }
+
+  .tk-jahit-plaque-meta {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-subheading {
+    font-size: var(--tk-text-xl);
+  }
+
+  /* Two Pathways */
+  .tk-paths-grid {
+    display: grid;
+    gap: var(--tk-grid-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-path-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-path-title {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-path-detail {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-path-link {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tk-tap-min);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-underline-offset: 0.3em;
+    margin-top: auto;
+  }
+
+  /* Compact 4-Step Stepper */
+  .tk-stepper {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--tk-space-4);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-step-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--tk-space-3);
+    padding-bottom: var(--tk-space-4);
+    border-bottom: 1px solid var(--tk-border);
+  }
+
+  .tk-step-item:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+
+  .tk-step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    border-radius: var(--tk-radius-pill);
+    background-color: var(--tk-forest);
+    color: var(--tk-cotton);
+    font-family: var(--tk-font-serif);
+    font-size: var(--tk-text-base);
+    font-weight: 600;
+    flex-shrink: 0;
+  }
+
+  .tk-step-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-1);
+    min-width: 0;
+  }
+
+  .tk-step-title {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-step-detail {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  /* 6 Categories (2x3 / 3x2) */
+  .tk-cat-grid,
+  .tk-models-grid {
+    display: grid;
+    gap: var(--tk-grid-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-cat-item {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+    padding: var(--tk-space-4);
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+    background-color: var(--tk-surface);
+    min-width: 0;
+  }
+
+  .tk-cat-head,
+  .tk-model-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-cat-code {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.15rem 0.5rem;
+    border-radius: var(--tk-radius-sm);
+    background-color: var(--tk-cotton-tint);
+    color: var(--tk-forest);
+    font-size: var(--tk-text-xs);
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .tk-cat-name,
+  .tk-model-name {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-cat-summary {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+  }
+
+  .tk-model-card {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  /* Seragam & Keluarga */
+  .tk-seragam {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tk-space-3);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-seragam-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-seragam-desc {
+    color: var(--tk-text-muted);
+  }
+
+  .tk-seragam-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+  }
+
+  @media (min-width: 30rem) {
+    .tk-hero-actions > :global(*) {
+      flex: 0 1 auto;
+    }
+
+    .tk-cat-grid,
+    .tk-models-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 48rem) {
+    .tk-jahit-hero {
+      grid-template-columns: 52fr 48fr;
+      gap: var(--tk-space-7);
+      padding-block: var(--tk-space-3) var(--tk-space-7);
+    }
+
+    .tk-jahit-plaque {
+      aspect-ratio: 4 / 3;
+    }
+
+    .tk-paths-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .tk-stepper {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--tk-space-5);
+    }
+
+    .tk-step-item {
+      border-bottom: 0;
+      padding-bottom: 0;
+      padding-top: var(--tk-space-3);
+      border-top: 1px solid var(--tk-border);
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .tk-stepper {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+
+    .tk-cat-grid,
+    .tk-models-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+</style>

@@ -1,0 +1,76 @@
+---
+import '@fontsource/cormorant-garamond/latin-500.css';
+import '@fontsource/cormorant-garamond/latin-500-italic.css';
+import '@fontsource/cormorant-garamond/latin-600.css';
+import '@fontsource/plus-jakarta-sans/latin-400.css';
+import '@fontsource/plus-jakarta-sans/latin-500.css';
+import '@fontsource/plus-jakarta-sans/latin-600.css';
+import '../styles/tokens.css';
+import '../styles/global.css';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { businessConfig } from '../config/business';
+import { buildLocalBusinessJsonLd, getProductionBaseUrl } from '../utils/seo';
+
+interface Props {
+  title?: string;
+  description?: string;
+  noindex?: boolean;
+}
+
+const { brand } = businessConfig;
+const {
+  title = `${brand.name} — ${brand.descriptor}`,
+  description = `${brand.name}: ${brand.tagline} ${brand.salesTagline} Batik, lurik, dan layanan jahit di Wonosari, Gunungkidul.`,
+  noindex = false,
+} = Astro.props;
+
+const prodOrigin = getProductionBaseUrl();
+const isStagingOrPrivate = noindex || !prodOrigin;
+const canonicalUrl = prodOrigin ? new URL(Astro.url.pathname, prodOrigin).toString() : null;
+const ogImageUrl = prodOrigin
+  ? new URL('/brand/temu-kain-og.png', prodOrigin).toString()
+  : '/brand/temu-kain-og.png';
+const jsonLd = buildLocalBusinessJsonLd(prodOrigin);
+---
+
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {isStagingOrPrivate && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="id_ID" />
+    <meta property="og:site_name" content={brand.name} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
+    <meta property="og:image" content={ogImageUrl} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={`${brand.name} — ${brand.descriptor}`} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={ogImageUrl} />
+
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <a class="tk-skip-link" href="#main-content">Lewati ke isi utama</a>
+    <Header />
+    <main id="main-content" tabindex="-1" class="tk-main">
+      <div class="tk-container">
+        <slot />
+      </div>
+    </main>
+    <Footer />
+  </body>
+</html>

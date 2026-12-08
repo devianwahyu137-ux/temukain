@@ -1,0 +1,43 @@
+---
+import Card from './Card.astro';
+
+interface Props {
+  title: string;
+  message: string;
+  surface?: 'light' | 'dark';
+}
+
+const { title, message, surface = 'light' } = Astro.props;
+---
+
+<Card surface={surface} padding="lg">
+  <div class="tk-empty">
+    <h2 class="tk-empty-title">{title}</h2>
+    <p class="tk-empty-message">{message}</p>
+    <div class="tk-empty-actions">
+      <slot />
+    </div>
+  </div>
+</Card>
+
+<style>
+  .tk-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--tk-space-3);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-empty-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-empty-message {
+    color: var(--tk-text-muted);
+  }
+
+  .tk-empty-actions:empty {
+    display: none;
+  }
+</style>

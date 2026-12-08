@@ -1,0 +1,115 @@
+---
+import { businessConfig } from '../config/business';
+
+interface Props {
+  variant?: 'primary' | 'horizontal' | 'icon';
+  size?: 'sm' | 'md' | 'lg';
+  eager?: boolean;
+  harmonize?: boolean;
+  alt?: string;
+}
+
+const {
+  variant = 'primary',
+  size = 'md',
+  eager = false,
+  harmonize = true,
+  alt = `Logo ${businessConfig.brand.name}`,
+} = Astro.props;
+
+const config = (() => {
+  if (variant === 'horizontal') {
+    const cssH = size === 'sm' ? '34px' : size === 'lg' ? '52px' : '42px';
+    return {
+      src: '/brand/temu-kain-logo-horizontal.png',
+      avifSrcset: '/brand/temu-kain-logo-horizontal.avif',
+      webpSrcset: '/brand/temu-kain-logo-horizontal.webp',
+      srcset: undefined,
+      sizes: undefined,
+      width: 566,
+      height: 118,
+      className: 'tk-logo--horizontal',
+      style: `--tk-logo-h: ${cssH};`,
+    };
+  }
+  if (variant === 'icon') {
+    const cssW = size === 'sm' ? '36px' : size === 'lg' ? '64px' : '48px';
+    return {
+      src: '/brand/temu-kain-icon.png',
+      avifSrcset: '/brand/temu-kain-icon.avif',
+      webpSrcset: '/brand/temu-kain-icon.webp',
+      srcset: undefined,
+      sizes: undefined,
+      width: 198,
+      height: 198,
+      className: 'tk-logo--square',
+      style: `--tk-logo-w: ${cssW};`,
+    };
+  }
+
+  const dims = {
+    sm: { src: '/brand/temu-kain-logo-sm.png', width: 240, height: 240, cssWidth: '72px', sizes: '72px' },
+    md: { src: '/brand/temu-kain-logo-sm.png', width: 240, height: 240, cssWidth: '128px', sizes: '128px' },
+    lg: { src: businessConfig.brand.logoPublic, width: 600, height: 600, cssWidth: '200px', sizes: '200px' },
+  }[size];
+
+  return {
+    src: dims.src,
+    avifSrcset: '/brand/temu-kain-logo-sm.avif 240w, /brand/temu-kain-logo.avif 600w',
+    webpSrcset: '/brand/temu-kain-logo-sm.webp 240w, /brand/temu-kain-logo.webp 600w',
+    srcset: '/brand/temu-kain-logo-sm.png 240w, /brand/temu-kain-logo.png 600w',
+    sizes: dims.sizes,
+    width: dims.width,
+    height: dims.height,
+    className: 'tk-logo--square',
+    style: `--tk-logo-w: ${dims.cssWidth};`,
+  };
+})();
+---
+
+<picture class="tk-picture">
+  <source srcset={config.avifSrcset} sizes={config.sizes} type="image/avif" />
+  <source srcset={config.webpSrcset} sizes={config.sizes} type="image/webp" />
+  <img
+    class:list={['tk-logo', config.className, harmonize && 'tk-logo--harmonize']}
+    src={config.src}
+    srcset={config.srcset}
+    sizes={config.sizes}
+    alt={alt}
+    width={config.width}
+    height={config.height}
+    loading={eager ? 'eager' : 'lazy'}
+    fetchpriority={eager ? 'high' : undefined}
+    decoding="async"
+    style={config.style}
+  />
+</picture>
+
+<style>
+  .tk-picture {
+    display: contents;
+  }
+
+  .tk-logo {
+    display: block;
+    object-fit: contain;
+    border-radius: var(--tk-radius-sm);
+  }
+
+  .tk-logo--square {
+    width: min(var(--tk-logo-w), 100%);
+    height: auto;
+    aspect-ratio: 1 / 1;
+  }
+
+  .tk-logo--horizontal {
+    width: auto;
+    max-width: 100%;
+    height: var(--tk-logo-h);
+    aspect-ratio: 566 / 118;
+  }
+
+  .tk-logo--harmonize {
+    mix-blend-mode: multiply;
+  }
+</style>

@@ -1,0 +1,56 @@
+{
+  "schemaVersion": 1,
+  "publishedAt": "2026-12-08T10:30:00+07:00",
+  "updatedAt": "2026-12-08T10:30:00+07:00",
+  "items": [
+    {
+      "publicId": "TEST-BTK-001",
+      "name": "Batik Katun Parang Soga (Sintetis Uji)",
+      "category": "batik",
+      "motif": "Parang Soga",
+      "color": "Cokelat Soga",
+      "size": "200 x 115 cm",
+      "material": "Katun Prima",
+      "price": 120000,
+      "availability": "available",
+      "bundleEligible": true,
+      "imagePaths": ["/brand/temu-kain-logo-sm.png"],
+      "published": true
+    },
+    {
+      "publicId": "TEST-LRK-002",
+      "name": "Lurik Tenun Klasik (Sintetis Uji)",
+      "category": "lurik",
+      "motif": "Gerimis",
+      "color": "Hijau Hutan",
+      "material": "Tenun Katun",
+      "price": 110000,
+      "availability": "sold_out",
+      "bundleEligible": false,
+      "imagePaths": [],
+      "published": true
+    },
+    {
+      "publicId": "TEST-KMJ-003",
+      "name": "Kemeja Batik Lengan Pendek (Sintetis Uji)",
+      "category": "kemeja",
+      "size": "L",
+      "material": "Katun",
+      "price": 80000,
+      "availability": "ask",
+      "bundleEligible": false,
+      "imagePaths": [],
+      "published": true
+    },
+    {
+      "publicId": "TEST-HID-004",
+      "name": "Item Tersembunyi (Sintetis Uji)",
+      "category": "baju",
+      "price": 70000,
+      "availability": "available",
+      "bundleEligible": false,
+      "imagePaths": [],
+      "published": false
+    }
+  ]
+}

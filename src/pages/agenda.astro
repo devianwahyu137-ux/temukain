@@ -1,0 +1,97 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import EmptyState from '../components/EmptyState.astro';
+import EventBanner from '../components/EventBanner.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import { businessConfig } from '../config/business';
+import { publicEvents } from '../data/events';
+import { getEventPhase } from '../utils/event';
+
+const { brand } = businessConfig;
+const validEvents = publicEvents.filter((event) => getEventPhase(event) !== 'invalid');
+---
+
+<BaseLayout
+  title={`Agenda — ${brand.name}`}
+  description="Daftar agenda terencana Temu Kain, termasuk jadwal di CFD Alun-Alun Wonosari pada 13 Desember 2026, 06.00–10.00 WIB."
+>
+  <div class="tk-agenda">
+    <SectionHeading
+      level="h1"
+      eyebrow="Waktu Indonesia Barat (WIB)"
+      title="Agenda Temu Kain"
+      lead="Setiap agenda yang tercantum adalah jadwal terencana satu kali (bukan agenda mingguan otomatis) dan statusnya menyesuaikan waktu berlangsungnya acara."
+    />
+
+    <section id="jadwal" class="tk-agenda-list" aria-label="Daftar agenda terencana">
+      {validEvents.length > 0 ? (
+        validEvents.map((event) => <EventBanner event={event} surface="dark" />)
+      ) : (
+        <EmptyState
+          title="Belum ada agenda terjadwal"
+          message="Saat ini belum ada jadwal kegiatan publik yang tercantum. Anda tetap dapat mengunjungi workshop kami."
+        >
+          <ButtonLink href="/kontak#lokasi" variant="secondary">Lokasi Workshop</ButtonLink>
+        </EmptyState>
+      )}
+    </section>
+
+    <section class="tk-strip tk-agenda-guide" aria-labelledby="panduan-agenda-heading">
+      <div class="tk-guide-copy">
+        <h2 id="panduan-agenda-heading" class="tk-guide-title">Informasi Kunjungan Agenda</h2>
+        <p class="tk-guide-text">
+          Seluruh agenda luar workshop bersifat satu kali pada tanggal dan jam yang tertulis. Jika
+          jadwal belum berlangsung, dibatalkan, atau sudah terlewati, Anda tetap dapat mengunjungi
+          workshop Temu Kain di Wukirsari, Baleharjo, Wonosari.
+        </p>
+      </div>
+      <div class="tk-agenda-actions">
+        <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi Kain</ButtonLink>
+        <ButtonLink href="/jahit" variant="secondary">Layanan Jahit</ButtonLink>
+        <ButtonLink href="/kontak#lokasi" variant="primary">Lokasi Workshop</ButtonLink>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .tk-agenda {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-section-gap);
+  }
+
+  .tk-agenda-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-agenda-guide {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-4);
+  }
+
+  .tk-guide-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-guide-title {
+    font-size: var(--tk-text-h3);
+  }
+
+  .tk-guide-text {
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-agenda-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+  }
+</style>

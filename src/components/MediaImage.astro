@@ -1,0 +1,90 @@
+---
+interface Props {
+  src: string;
+  avifSrc?: string;
+  webpSrc?: string;
+  srcset?: string;
+  sizes?: string;
+  alt: string;
+  width: number;
+  height: number;
+  eager?: boolean;
+  caption?: string;
+  ratio?: '1/1' | '4/3' | '4/5' | '16/9' | 'auto';
+  borderless?: boolean;
+}
+
+const {
+  src,
+  avifSrc,
+  webpSrc,
+  srcset,
+  sizes,
+  alt,
+  width,
+  height,
+  eager = false,
+  caption,
+  ratio = 'auto',
+  borderless = false,
+} = Astro.props;
+---
+
+<figure class="tk-media">
+  <picture class="tk-media-picture">
+    {avifSrc && <source srcset={avifSrc} sizes={sizes} type="image/avif" />}
+    {webpSrc && <source srcset={webpSrc} sizes={sizes} type="image/webp" />}
+    <img
+      src={src}
+      srcset={srcset}
+      sizes={sizes}
+      alt={alt}
+      width={width}
+      height={height}
+      loading={eager ? 'eager' : 'lazy'}
+      fetchpriority={eager ? 'high' : undefined}
+      decoding="async"
+      class:list={[
+        'tk-media-img',
+        ratio !== 'auto' && 'tk-media-img--framed',
+        borderless && 'tk-media-img--borderless',
+      ]}
+      style={ratio !== 'auto' ? `aspect-ratio: ${ratio};` : undefined}
+    />
+  </picture>
+  {caption && <figcaption class="tk-media-caption">{caption}</figcaption>}
+</figure>
+
+<style>
+  .tk-media {
+    margin: 0;
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+    min-width: 0;
+  }
+
+  .tk-media-picture {
+    display: contents;
+  }
+
+  .tk-media-img {
+    width: 100%;
+    height: auto;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+  }
+
+  .tk-media-img--borderless {
+    border: 0;
+  }
+
+  .tk-media-img--framed {
+    object-fit: cover;
+  }
+
+  .tk-media-caption {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+  }
+</style>

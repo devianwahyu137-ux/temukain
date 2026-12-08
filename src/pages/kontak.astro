@@ -1,0 +1,329 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import BrandIcon from '../components/BrandIcon.astro';
+import ButtonLink from '../components/ButtonLink.astro';
+import Card from '../components/Card.astro';
+import SectionHeading from '../components/SectionHeading.astro';
+import SocialLinks from '../components/SocialLinks.astro';
+import { businessConfig } from '../config/business';
+import {
+  buildWhatsappContextUrl,
+  getActiveSocialChannels,
+  getVerifiedPlatformUrl,
+} from '../utils/links';
+
+const { brand, links } = businessConfig;
+
+const waUrl = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
+const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
+const activeSocials = getActiveSocialChannels(links);
+
+const waNumberDisplay =
+  links.whatsapp.account ?? (waUrl ? waUrl.replace('https://wa.me/', '+') : null);
+const waPrimaryHref = waUrl ? (buildWhatsappContextUrl(waUrl, 'umum') ?? waUrl) : null;
+
+const contextualWaLinks = waUrl
+  ? [
+      {
+        label: 'Tanya Motif Batik (Rp120.000)',
+        href: buildWhatsappContextUrl(waUrl, 'batik'),
+      },
+      {
+        label: 'Tanya Kain Lurik (Rp110.000)',
+        href: buildWhatsappContextUrl(waUrl, 'lurik'),
+      },
+      {
+        label: 'Konsultasi Jahit Custom',
+        href: buildWhatsappContextUrl(waUrl, 'jahit'),
+      },
+      {
+        label: 'Seragam & Busana Keluarga',
+        href: buildWhatsappContextUrl(waUrl, 'seragam'),
+      },
+      {
+        label: 'Tanya Paket 2 Kain (Rp230.000)',
+        href: buildWhatsappContextUrl(waUrl, 'bundle'),
+      },
+    ].filter((item): item is { label: string; href: string } => Boolean(item.href))
+  : [];
+---
+
+<BaseLayout
+  title={`Kontak & Lokasi — ${brand.name}`}
+  description={`Alamat workshop dan kanal resmi ${brand.name} di Wonosari, Gunungkidul.`}
+>
+  <div class="tk-kontak">
+    <SectionHeading
+      level="h1"
+      eyebrow="Kontak & Lokasi"
+      title="Mari terhubung."
+      lead="Kunjungi workshop kami di Wonosari atau hubungi kanal resmi Temu Kain yang tersedia."
+    />
+
+    <div class="tk-grid-2">
+      <Card padding="lg">
+        <section id="lokasi" class="tk-stack" aria-labelledby="alamat-heading">
+          <h2 id="alamat-heading" class="tk-card-title">Workshop Temu Kain</h2>
+          <p class="tk-address-text" id="alamat-workshop" tabindex="-1">
+            {brand.address}
+          </p>
+          <p class="tk-muted">Wonosari, Gunungkidul · Waktu Indonesia Barat (WIB)</p>
+
+          <div class="tk-actions">
+            <button
+              type="button"
+              class="tk-copy-btn"
+              data-copy-text={brand.address}
+              data-copy-label="Alamat workshop"
+              data-copy-target-id="alamat-workshop"
+            >
+              <BrandIcon name="copy" size={18} />
+              <span>Salin Alamat</span>
+            </button>
+            {mapsUrl && (
+              <ButtonLink href={mapsUrl} variant="secondary" external>
+                <BrandIcon name="map-pin" size={18} />
+                <span>Buka Google Maps</span>
+              </ButtonLink>
+            )}
+          </div>
+          <p class="tk-copy-feedback" role="status" aria-live="polite" data-copy-feedback></p>
+        </section>
+      </Card>
+
+      <Card padding="lg">
+        <section id="sosial" class="tk-stack" aria-labelledby="kanal-heading">
+          <h2 id="kanal-heading" class="tk-card-title">Konsultasi &amp; Media Sosial</h2>
+
+          {waPrimaryHref && waNumberDisplay ? (
+            <div class="tk-stack">
+              <div class="tk-wa-primary">
+                <ButtonLink href={waPrimaryHref} variant="primary" external fullWidth>
+                  <BrandIcon name="whatsapp" size={22} />
+                  <span>Chat WhatsApp ({waNumberDisplay})</span>
+                </ButtonLink>
+              </div>
+              <p class="tk-muted">
+                Atau pilih topik pertanyaan berikut untuk membuka pesan WhatsApp siap kirim:
+              </p>
+              <div class="tk-actions">
+                {contextualWaLinks.map((item) => (
+                  <ButtonLink href={item.href} variant="secondary" external>
+                    <BrandIcon name="whatsapp" size={18} />
+                    <span>{item.label}</span>
+                  </ButtonLink>
+                ))}
+                <button
+                  type="button"
+                  class="tk-copy-btn"
+                  data-copy-text={waNumberDisplay}
+                  data-copy-label="Nomor WhatsApp"
+                >
+                  <BrandIcon name="copy" size={18} />
+                  <span>Salin Nomor ({waNumberDisplay})</span>
+                </button>
+              </div>
+            </div>
+          ) : activeSocials.length > 0 ? (
+            <p class="tk-muted">
+              Hubungi Temu Kain melalui kanal media sosial resmi di bawah ini atau kunjungi workshop
+              kami di Wukirsari, Baleharjo, Wonosari.
+            </p>
+          ) : (
+            <div class="tk-stack">
+              <p class="tk-muted">
+                Silakan kunjungi langsung workshop kami di Wukirsari, Baleharjo, Wonosari untuk
+                melihat pilihan kain batik, lurik, serta berdiskusi langsung mengenai jahitan.
+              </p>
+              <div class="tk-actions">
+                <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi Kain</ButtonLink>
+                <ButtonLink href="/jahit" variant="secondary">Pelajari Layanan Jahit</ButtonLink>
+              </div>
+            </div>
+          )}
+
+          {activeSocials.length > 0 && (
+            <div class="tk-social-wrap">
+              <p class="tk-social-heading">Kanal Resmi</p>
+              <SocialLinks channels={activeSocials} showAccountLabel />
+            </div>
+          )}
+        </section>
+      </Card>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  type LegacyCopyDocument = Document & {
+    execCommand?: (commandId: string) => boolean;
+  };
+
+  const feedback = document.querySelector<HTMLElement>('[data-copy-feedback]');
+
+  function selectVisibleTarget(targetId: string | null): boolean {
+    if (!targetId) return false;
+    const el = document.getElementById(targetId);
+    const selection = window.getSelection();
+    if (!el || !selection) return false;
+
+    try {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      selection.removeAllRanges();
+      selection.addRange(range);
+      el.focus({ preventScroll: true });
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  async function copyWithFallback(text: string): Promise<boolean> {
+    if (window.isSecureContext && navigator.clipboard?.writeText) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch {
+        // Fallback ke textarea selection + execCommand di bawah
+      }
+    }
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.setAttribute('readonly', '');
+    textarea.style.position = 'fixed';
+    textarea.style.opacity = '0';
+    document.body.appendChild(textarea);
+    textarea.select();
+    textarea.setSelectionRange(0, text.length);
+
+    let ok = false;
+    try {
+      const legacyDoc = document as LegacyCopyDocument;
+      ok = typeof legacyDoc.execCommand === 'function' ? legacyDoc.execCommand('copy') : false;
+    } catch {
+      ok = false;
+    }
+    document.body.removeChild(textarea);
+    return ok;
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-copy-text]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const text = btn.getAttribute('data-copy-text');
+      const label = btn.getAttribute('data-copy-label') ?? 'Teks';
+      const targetId = btn.getAttribute('data-copy-target-id');
+      if (!text) return;
+
+      const copied = await copyWithFallback(text);
+      if (copied) {
+        if (feedback) {
+          feedback.textContent = `${label} berhasil disalin.`;
+        }
+        return;
+      }
+
+      const selected = selectVisibleTarget(targetId);
+      if (feedback) {
+        feedback.textContent = selected
+          ? `${label} sudah dipilih — salin manual: ${text}`
+          : `Salin manual ${label}: ${text}`;
+      }
+    });
+  });
+</script>
+
+<style>
+  .tk-kontak {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-section-gap);
+  }
+
+  .tk-grid-2 {
+    display: grid;
+    gap: var(--tk-grid-gap);
+  }
+
+  .tk-card-title {
+    font-size: var(--tk-text-xl);
+  }
+
+  .tk-address-text {
+    font-size: var(--tk-text-lg);
+    font-weight: 600;
+  }
+
+  .tk-address-text:focus {
+    outline: none;
+  }
+
+  .tk-muted {
+    font-size: var(--tk-text-sm);
+    color: var(--tk-text-muted);
+    max-width: var(--tk-reading-max);
+  }
+
+  .tk-wa-primary :global(.tk-btn) {
+    min-height: 3.25rem;
+    font-size: var(--tk-text-lg);
+  }
+
+  .tk-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-copy-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--tk-space-2);
+    min-height: var(--tk-tap-target);
+    padding: 0.65rem 1.25rem;
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-bg);
+    color: var(--tk-text);
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-base);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color var(--tk-transition);
+  }
+
+  .tk-copy-btn:hover {
+    background-color: rgba(41, 62, 53, 0.06);
+  }
+
+  .tk-copy-feedback {
+    min-height: 1.4em;
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text);
+    font-weight: 600;
+  }
+
+  .tk-social-wrap {
+    padding-top: var(--tk-space-3);
+    border-top: 1px solid var(--tk-border);
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-2);
+  }
+
+  .tk-social-heading {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
+  }
+
+  @media (min-width: 48rem) {
+    .tk-grid-2 {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+</style>

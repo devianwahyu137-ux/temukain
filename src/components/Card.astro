@@ -1,0 +1,43 @@
+---
+interface Props {
+  surface?: 'light' | 'dark';
+  padding?: 'sm' | 'md' | 'lg';
+}
+
+const { surface = 'light', padding = 'md' } = Astro.props;
+---
+
+<div class:list={['tk-card', `tk-card--${surface}`, `tk-card--pad-${padding}`, surface === 'dark' && 'tk-surface-dark']}>
+  <slot />
+</div>
+
+<style>
+  .tk-card {
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+  }
+
+  .tk-card--light {
+    background-color: var(--tk-surface);
+    color: var(--tk-text);
+  }
+
+  .tk-card--dark {
+    background-color: var(--tk-surface-dark);
+    color: var(--tk-text-on-dark);
+    border-color: rgba(243, 235, 221, 0.22);
+    --tk-text-muted: #e5d8c2;
+  }
+
+  .tk-card--pad-sm {
+    padding: var(--tk-space-4);
+  }
+
+  .tk-card--pad-md {
+    padding: var(--tk-space-5);
+  }
+
+  .tk-card--pad-lg {
+    padding: var(--tk-space-6);
+  }
+</style>
