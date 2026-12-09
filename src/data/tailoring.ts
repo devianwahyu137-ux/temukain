@@ -42,7 +42,7 @@ export const tailoringPaths = [
     title: 'Bawa Kain Sendiri',
     detail:
       'Sudah memiliki kain batik, lurik, atau bahan keluarga? Bawa ke workshop untuk konsultasi potongan dan penjahitan.',
-    linkHref: '/kontak',
+    linkHref: '/kontak#lokasi',
     linkLabel: 'Lihat Lokasi Workshop',
   },
 ];
@@ -142,13 +142,5 @@ export function buildWhatsappTailoringUrl(waBaseUrl: string, topic: TailoringTop
   if (topic === 'custom') {
     return buildWhatsappContextUrl(waBaseUrl, 'jahit') ?? waBaseUrl;
   }
-  if (topic === 'seragam') {
-    return buildWhatsappContextUrl(waBaseUrl, 'seragam') ?? waBaseUrl;
-  }
-  return (
-    buildWhatsappMessageUrl(
-      waBaseUrl,
-      'Halo Temu Kain, saya ingin bertanya tentang pesanan seragam atau busana keluarga.'
-    ) ?? waBaseUrl
-  );
+  return buildWhatsappContextUrl(waBaseUrl, 'seragam') ?? waBaseUrl;
 }

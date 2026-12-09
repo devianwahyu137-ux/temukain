@@ -1,6 +1,18 @@
 ---
-import { siWhatsapp, siInstagram, siFacebook, siTiktok } from 'simple-icons';
-import { MapPin, Calendar, ArrowRight, Scissors, Copy, Check, Menu, X } from 'lucide-static';
+import { siWhatsapp, siInstagram, siFacebook, siTiktok, siGooglemaps } from 'simple-icons';
+import {
+  MapPin,
+  Calendar,
+  ArrowRight,
+  Scissors,
+  Copy,
+  Check,
+  Menu,
+  X,
+  Navigation,
+  ExternalLink,
+  ChevronDown,
+} from 'lucide-static';
 
 export type IconName =
   | 'whatsapp'
@@ -9,6 +21,9 @@ export type IconName =
   | 'tiktok'
   | 'googleMaps'
   | 'map-pin'
+  | 'navigation'
+  | 'external-link'
+  | 'chevron-down'
   | 'calendar'
   | 'arrow-right'
   | 'scissors'
@@ -29,11 +44,14 @@ const brandPaths: Partial<Record<IconName, string>> = {
   instagram: siInstagram.path,
   facebook: siFacebook.path,
   tiktok: siTiktok.path,
+  googleMaps: siGooglemaps.path,
 };
 
 const lucideMap: Partial<Record<IconName, string>> = {
-  googleMaps: MapPin,
   'map-pin': MapPin,
+  navigation: Navigation,
+  'external-link': ExternalLink,
+  'chevron-down': ChevronDown,
   calendar: Calendar,
   'arrow-right': ArrowRight,
   scissors: Scissors,

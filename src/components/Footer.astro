@@ -1,12 +1,11 @@
 ---
 import Logo from './Logo.astro';
+import MapsLink from './MapsLink.astro';
 import SocialLinks from './SocialLinks.astro';
 import { businessConfig } from '../config/business';
 import { getActiveNavigation } from '../config/navigation';
-import { getVerifiedPlatformUrl } from '../utils/links';
 
-const { brand, links } = businessConfig;
-const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
+const { brand } = businessConfig;
 const footerLinks = getActiveNavigation();
 const currentYear = Math.max(2026, new Date().getFullYear());
 const currentPath = Astro.url.pathname;
@@ -16,18 +15,15 @@ const currentPath = Astro.url.pathname;
   <div class="tk-container tk-footer-inner">
     <div class="tk-footer-brand-col">
       <a href="/" class="tk-footer-logo-link">
-        <Logo variant="horizontal" size="sm" eager harmonize={false} alt="" />
+        <Logo variant="horizontal" size="sm" harmonize={false} alt="" />
         <span class="tk-sr-only">{brand.name} — Beranda</span>
       </a>
       <p class="tk-footer-tagline">{brand.tagline}</p>
       <p class="tk-footer-address">{brand.address}</p>
-      {mapsUrl && (
-        <p class="tk-footer-map-wrap">
-          <a href={mapsUrl} target="_blank" rel="noopener noreferrer" class="tk-footer-link">
-            Lihat Lokasi di Google Maps
-          </a>
-        </p>
-      )}
+      <div class="tk-footer-maps">
+        <MapsLink mode="search" variant="link" label="Cari Lokasi di Google Maps" />
+        <MapsLink mode="directions" variant="link" label="Petunjuk Arah" />
+      </div>
     </div>
 
     <div class="tk-footer-nav-col">
@@ -46,7 +42,11 @@ const currentPath = Astro.url.pathname;
           ))}
         </ul>
       </nav>
-      <SocialLinks ariaLabel="Media sosial Temu Kain di footer" />
+      <SocialLinks
+        includeWhatsapp
+        includeMaps
+        ariaLabel="Kanal WhatsApp, media sosial, dan Google Maps Temu Kain di footer"
+      />
       <p class="tk-footer-copy">&copy; {currentYear} {brand.name}. Seluruh hak cipta dilindungi.</p>
     </div>
   </div>
@@ -56,7 +56,7 @@ const currentPath = Astro.url.pathname;
   .tk-footer {
     border-top: 1px solid var(--tk-border);
     padding-top: var(--tk-space-7);
-    padding-bottom: max(var(--tk-space-7), env(safe-area-inset-bottom));
+    padding-bottom: max(5.5rem, calc(4.75rem + env(safe-area-inset-bottom)));
     background-color: var(--tk-surface);
     color: var(--tk-text);
   }
@@ -91,6 +91,12 @@ const currentPath = Astro.url.pathname;
     font-size: var(--tk-text-sm);
     color: var(--tk-text-muted);
     max-width: var(--tk-reading-max);
+  }
+
+  .tk-footer-maps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-1) var(--tk-space-4);
   }
 
   .tk-footer-nav-col {
@@ -146,6 +152,12 @@ const currentPath = Astro.url.pathname;
 
     .tk-footer-nav-col {
       align-items: flex-end;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .tk-footer {
+      padding-bottom: var(--tk-space-7);
     }
   }
 </style>

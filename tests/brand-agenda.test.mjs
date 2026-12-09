@@ -10,18 +10,19 @@ test('built /tentang has factual story without fabricated years, testimonials, o
 
   assert.match(html, /Tentang Temu Kain/);
   assert.match(html, /Wukirsari, Baleharjo, Wonosari, Gunungkidul/);
-  assert.match(html, /Dokumentasi workshop kami/);
+  assert.match(html, /Workshop Temu Kain di Wonosari/);
   assert.doesNotMatch(html, /testimoni|sertifikat|berdiri sejak \d{4}/i);
 });
 
-test('built /agenda renders 13 Desember 2026 CFD Wonosari in Asia/Jakarta without auto-repeat', () => {
+test('built /agenda renders 13 Desember 2026 CFD Wonosari in plain customer copy without auto-repeat', () => {
   const html = fs.readFileSync(path.join(root, 'dist', 'agenda', 'index.html'), 'utf8');
 
   assert.match(html, /Halo, Wonosari!/);
   assert.match(html, /CFD Alun-Alun Wonosari/);
   assert.match(html, /13 Desember 2026/);
   assert.match(html, /06\.00–10\.00 WIB/);
-  assert.match(html, /bukan agenda mingguan otomatis/i);
+  assert.doesNotMatch(html, /bukan agenda mingguan otomatis/i);
+  assert.doesNotMatch(html, /status mengikuti waktu wib/i);
   assert.match(html, /data-event-banner/);
 });
 

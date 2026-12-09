@@ -1,0 +1,13 @@
+# Daftar Aset & Input Opsional Belum Tersedia — Temu Kain Public V3
+
+**Tanggal:** 2026-12-09
+Seluruh komponen **V3 Public Website & Multilink** telah lengkap dan tidak diblokir oleh aset di bawah ini. Item berikut bersifat opsional/bertahap dan baru ditambahkan bila pemilik menyediakan materi asli berizin:
+
+| No | Kategori Aset / Data | Kegunaan di Website Publik | Status Saat Ini | Dampak ke V3 | Cara Melengkapi |
+|---|---|---|---|---|---|
+| 1 | **Foto Produk Asli** (Batik Katun, Lurik, Kemeja, Baju, Koleksi Hemat) | Katalog visual di `/koleksi` & pratinjau beranda | Belum tersedia (`public/images/` kosong, `items: []`) | Tidak menghambat — `/koleksi` & `/` menampilkan kategori harga jelas + CTA WhatsApp motif | Tambahkan file gambar lokal di `public/images/catalog/` & jalankan `scripts/import-catalog.mjs` (`docs/catalog-contract.md`) |
+| 2 | **Ekspor Katalog Sanitized dari `kainops`** | Daftar motif/varian yang siap tayang publik secara otomatis | Belum ada file ekspor sanitized | Tidak menghambat — State A aman tanpa menampilkan stok dummy maupun data privat | Ekspor JSON `schemaVersion: 1` tanpa `hpp`/`margin`/PII, preview & `--apply` ke `src/data/catalog.json` |
+| 3 | **Foto Workshop / Proses Jahit Nyata** | Mengganti kartu ringkas ilustratif di `/tentang` & `/jahit` | Belum tersedia | Tidak menghambat — `/tentang` memakai emblem resmi dan `/jahit` memakai ilustrasi tipografis bersih tanpa stok palsu | Simpan foto berizin ke `public/brand/` atau `public/images/` dan sematkan via `MediaImage.astro` (AVIF/WebP) |
+| 4 | **Foto Referensi 6 Model Jahitan** (`KP-01` s.d. `SR-01`) | Visual inspirasi potongan Kemeja, Blus, Tunik, Gamis, Keluarga, Seragam | Belum tersedia | Tidak menghambat — kartu `/jahit` menampilkan kode model, kategori, dan deskripsi potongan bersih + konsultasi gratis | Ikuti skema `src/data/tailoring.ts` saat menyisipkan foto nyata/ilustrasi berlabel |
+| 5 | **URL Kanonik Halaman Facebook** (opsional) | Pengganti tautan share `/share/1EQMEVCksc/` bila halaman memiliki slug permanen | Saat ini memakai link `share` resmi owner (`https://www.facebook.com/share/1EQMEVCksc/?mibextid=wwXIfr`) | Tidak menghambat — link share aktif dan diizinkan validator | Perbarui `links.facebook.value` di `src/config/business.ts` kapan saja |
+| 6 | **Verifikasi Perangkat Nyata (`lastTested`) & Skor Lighthouse CLI Produksi** | Menandai `verified` + tanggal uji tiap saluran & mengukur INP/Lighthouse setelah domain live | `lastTested: null` (`owner_provided`); CLI `lighthouse` belum terpasang di mesin build lokal | Tidak menghambat deploy; browser preview lokal sudah mencatat metrik mobile Web Vitals FCP/LCP `152 ms`, CLS `0` | Owner menguji klik di HP nyata dan mengaudit URL live sesudah deploy disetujui |

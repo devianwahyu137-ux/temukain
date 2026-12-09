@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import Logo from '../components/Logo.astro';
+import MapsLink from '../components/MapsLink.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import WhatsAppCTA from '../components/WhatsAppCTA.astro';
 import { businessConfig } from '../config/business';
 
 const { brand } = businessConfig;
@@ -25,44 +27,43 @@ const { brand } = businessConfig;
         />
         <p class="tk-story-body">
           Temu Kain adalah usaha keluarga di Wukirsari, Baleharjo, Wonosari, Gunungkidul yang
-          menghadirkan koleksi kain batik katun, lurik tenun, busana siap pakai, serta layanan jahit
-          custom.
+          menghadirkan kain batik katun, lurik tenun, busana siap pakai, dan layanan jahit custom.
         </p>
         <p class="tk-story-body">
-          Berangkat dari semangat <em>"{brand.salesTagline}"</em>, kami ingin memudahkan Anda
-          menemukan kain yang akrab di keseharian sekaligus menjahitkannya dengan potongan yang pas
-          untuk aktivitas harian, acara keluarga, hingga seragam kelompok.
+          Dengan semangat <em>"{brand.salesTagline}"</em>, kami mendampingi Anda memilih bahan yang
+          nyaman sekaligus menyesuaikan potongan model secara terbuka untuk busana harian, acara
+          keluarga, hingga seragam kelompok.
         </p>
       </div>
 
       <figure class="tk-story-figure">
         <div class="tk-story-mark">
-          <Logo size="md" eager harmonize={false} alt={`${brand.name} — ${brand.descriptor}`} />
+          <Logo size="md" eager alt={`${brand.name} — ${brand.descriptor}`} />
         </div>
         <figcaption class="tk-story-caption">
-          Wonosari, Gunungkidul · Kain Pilihan &amp; Jahit Keluarga
+          Wonosari, Gunungkidul · {brand.descriptor}
         </figcaption>
       </figure>
     </section>
 
     <section class="tk-tentang-pillars" aria-label="Dua fokus utama Temu Kain">
       <article class="tk-pillar">
-        <h2 id="pilar-koleksi-heading" class="tk-pillar-title">Pengembangan Koleksi Kain</h2>
+        <h2 id="pilar-koleksi-heading" class="tk-pillar-title">Pilihan Kain &amp; Harga Jelas</h2>
         <p class="tk-pillar-body">
-          Menghadirkan pilihan batik katun, lurik, kemeja dan baju siap pakai, serta koleksi hemat
-          bertanda dengan pendekatan harga yang jelas dan terjangkau.
+          Mulai dari Batik Katun One Price Rp120.000/potong, Lurik Rp110.000/potong, hingga Kemeja
+          Rp80.000/helai dan Baju Rp70.000/helai yang terjangkau untuk keseharian.
         </p>
         <a href="/koleksi" class="tk-pillar-link">
-          <span>Lihat Koleksi Kain</span>
+          <span>Lihat Koleksi</span>
           <BrandIcon name="arrow-right" size={16} />
         </a>
       </article>
 
       <article class="tk-pillar">
-        <h2 class="tk-pillar-title">Layanan Jahit &amp; Konsultasi Terbuka</h2>
+        <h2 class="tk-pillar-title">Keahlian Jahit Keluarga &amp; Konsultasi Terbuka</h2>
         <p class="tk-pillar-body">
-          Anda dapat memilih kain dari koleksi Temu Kain atau membawa bahan sendiri, berdiskusi
-          gratis soal model, lalu menyepakati biaya dan waktu pengerjaan bersama.
+          Anda dapat memadukan kain dari Temu Kain atau membawa bahan sendiri, berdiskusi gratis
+          mengenai model, dan menyepakati biaya serta jadwal pengerjaan bersama.
         </p>
         <a href="/jahit" class="tk-pillar-link">
           <span>Pelajari Layanan Jahit</span>
@@ -73,18 +74,17 @@ const { brand } = businessConfig;
 
     <section id="workshop" class="tk-strip tk-workshop-band" aria-labelledby="workshop-heading">
       <div class="tk-workshop-copy">
-        <h2 id="workshop-heading" class="tk-workshop-title">Dokumentasi workshop kami</h2>
+        <h2 id="workshop-heading" class="tk-workshop-title">Workshop Temu Kain di Wonosari</h2>
         <p class="tk-story-body">
-          Foto suasana workshop Temu Kain di Wukirsari, Baleharjo, Wonosari akan kami tambahkan
-          bertahap saat dokumentasi resmi tersedia. Sementara itu, Anda dapat melihat koleksi
-          kain, alur layanan jahit, maupun agenda kunjungan terdekat kami.
+          Kunjungi langsung alamat kami di {brand.address} ({brand.mapsListingName}) atau hubungi
+          WhatsApp untuk bertanya seputar motif batik/lurik serta jadwal konsultasi jahit.
         </p>
       </div>
       <div class="tk-actions">
-        <ButtonLink href="/koleksi" variant="primary">Lihat Koleksi</ButtonLink>
+        <WhatsAppCTA context="umum" variant="primary" labelOverride="Chat Temu Kain" />
+        <MapsLink mode="search" variant="secondary" label="Cari Lokasi di Google Maps" />
+        <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi</ButtonLink>
         <ButtonLink href="/jahit" variant="secondary">Layanan Jahit</ButtonLink>
-        <ButtonLink href="/agenda" variant="secondary">Lihat Agenda</ButtonLink>
-        <ButtonLink href="/kontak#lokasi" variant="secondary">Lokasi Workshop</ButtonLink>
       </div>
     </section>
   </div>

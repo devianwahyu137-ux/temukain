@@ -37,17 +37,17 @@ const publishedModels = getPublishedTailoringModels(tailoringModels);
         <p class="tk-hero-eyebrow">Layanan Jahit</p>
         <h1 id="jahit-hero-title" class="tk-hero-title">Pilih Kainnya, Kami Jahitkan</h1>
         <p class="tk-hero-benefit">
-          Busana rapi yang pas di badan dan selaras dengan karakter motif batik maupun lurik Anda.
+          Wujudkan busana sesuai model, ukuran, dan kebutuhan Anda bersama Temu Kain.
         </p>
         <p class="tk-hero-lead">
-          Gratis konsultasi model. Biaya jahit disesuaikan dengan kebutuhan Anda; jadwal pengerjaan
-          disepakati bersama sebelum proses jahit dimulai.
+          Gratis konsultasi model. Biaya dan waktu pengerjaan disepakati sebelum proses jahit
+          dimulai.
         </p>
 
         <div class="tk-hero-actions">
-          <ContactCTA context="jahit" labelOverride="Konsultasi model" />
+          <ContactCTA context="jahit" labelOverride="Konsultasi Model" />
           <ButtonLink href="/koleksi" variant="secondary">
-            <span>Lihat Koleksi Kain</span>
+            <span>Lihat Koleksi</span>
             <BrandIcon name="arrow-right" size={18} />
           </ButtonLink>
         </div>
@@ -113,7 +113,7 @@ const publishedModels = getPublishedTailoringModels(tailoringModels);
         {tailoringCategories.map((cat) => (
           <article class="tk-cat-item">
             <div class="tk-cat-head">
-              <span class="tk-cat-code">{cat.code}</span>
+              <span class="tk-cat-code">{cat.code}-01</span>
               <h3 class="tk-cat-name">{cat.name}</h3>
             </div>
             <p class="tk-cat-summary">{cat.summary}</p>
@@ -158,9 +158,9 @@ const publishedModels = getPublishedTailoringModels(tailoringModels);
       ) : (
         <EmptyState
           title="Contoh model dapat dilihat saat konsultasi"
-          message="Foto referensi model Temu Kain akan ditambahkan bertahap. Silakan berdiskusi langsung mengenai potongan dan bahan yang sesuai."
+          message="Silakan berkonsultasi via WhatsApp atau kunjungi workshop Temu Kain untuk melihat pilihan potongan model dan memadukan bahan kain."
         >
-          <ContactCTA context="jahit" labelOverride="Konsultasi model" />
+          <ContactCTA context="jahit" labelOverride="Konsultasi Model" />
         </EmptyState>
       )}
     </section>

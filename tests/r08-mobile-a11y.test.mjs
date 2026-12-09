@@ -83,7 +83,7 @@ test('R08 layout, reduced-motion, safe-area, and responsive drawer guards are pr
   assert.match(globalCss, /env\(safe-area-inset-right\)/);
   assert.match(globalCss, /prefers-reduced-motion:\s*reduce/);
   assert.match(headerSource, /max-height:\s*calc\(100dvh - var\(--tk-header-height\)\)/);
-  assert.match(headerSource, /matchMedia\('\(min-width: 48rem\)'\)/);
+  assert.match(headerSource, /matchMedia\('\(min-width: (?:48|56)rem\)'\)/);
   assert.match(footerSource, /env\(safe-area-inset-bottom\)/);
   assert.match(footerSource, /min-width:\s*var\(--tk-tap-min\)/);
 });

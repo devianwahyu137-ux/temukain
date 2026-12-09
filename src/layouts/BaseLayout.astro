@@ -7,22 +7,26 @@ import '@fontsource/plus-jakarta-sans/latin-500.css';
 import '@fontsource/plus-jakarta-sans/latin-600.css';
 import '../styles/tokens.css';
 import '../styles/global.css';
+import BrandIcon from '../components/BrandIcon.astro';
 import Header from '../components/Header.astro';
 import Footer from '../components/Footer.astro';
 import { businessConfig } from '../config/business';
+import { buildWhatsappContextUrl, getVerifiedPlatformUrl } from '../utils/links';
 import { buildLocalBusinessJsonLd, getProductionBaseUrl } from '../utils/seo';
 
 interface Props {
   title?: string;
   description?: string;
   noindex?: boolean;
+  hideFloatingWhatsapp?: boolean;
 }
 
-const { brand } = businessConfig;
+const { brand, links } = businessConfig;
 const {
   title = `${brand.name} — ${brand.descriptor}`,
   description = `${brand.name}: ${brand.tagline} ${brand.salesTagline} Batik, lurik, dan layanan jahit di Wonosari, Gunungkidul.`,
   noindex = false,
+  hideFloatingWhatsapp = false,
 } = Astro.props;
 
 const prodOrigin = getProductionBaseUrl();
@@ -32,6 +36,11 @@ const ogImageUrl = prodOrigin
   ? new URL('/brand/temu-kain-og.png', prodOrigin).toString()
   : '/brand/temu-kain-og.png';
 const jsonLd = buildLocalBusinessJsonLd(prodOrigin);
+
+const waBase = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
+const floatingWaUrl = waBase && !noindex && !hideFloatingWhatsapp
+  ? (buildWhatsappContextUrl(waBase, 'umum') ?? waBase)
+  : null;
 ---
 
 <!doctype html>
@@ -72,5 +81,82 @@ const jsonLd = buildLocalBusinessJsonLd(prodOrigin);
       </div>
     </main>
     <Footer />
+    {floatingWaUrl && (
+      <a
+        href={floatingWaUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="tk-floating-wa"
+        aria-label="Chat WhatsApp Temu Kain"
+        data-floating-wa
+      >
+        <BrandIcon name="whatsapp" size={20} />
+        <span>WhatsApp</span>
+      </a>
+    )}
+    <script>
+      const floatingWa = document.querySelector<HTMLElement>('[data-floating-wa]');
+      const siteHeader = document.querySelector<HTMLElement>('header.tk-header');
+      if (floatingWa && siteHeader && typeof IntersectionObserver === 'function') {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            const entry = entries[0];
+            if (entry) floatingWa.classList.toggle('is-visible', !entry.isIntersecting);
+          },
+          { threshold: 0 }
+        );
+        observer.observe(siteHeader);
+      }
+    </script>
   </body>
 </html>
+
+<style>
+  .tk-floating-wa {
+    position: fixed;
+    right: max(1rem, env(safe-area-inset-right));
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 35;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    max-width: calc(100vw - 2rem);
+    min-height: 48px;
+    padding: 0.65rem 1.05rem;
+    border-radius: var(--tk-radius-pill);
+    border: 1px solid rgba(243, 235, 221, 0.38);
+    background-color: var(--tk-forest);
+    color: var(--tk-cotton);
+    font-family: var(--tk-font-sans);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-decoration: none;
+    box-shadow: 0 4px 16px rgba(30, 46, 39, 0.18);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(0.5rem);
+    transition:
+      background-color var(--tk-transition),
+      opacity var(--tk-transition),
+      transform var(--tk-transition),
+      visibility var(--tk-transition);
+  }
+
+  .tk-floating-wa.is-visible {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .tk-floating-wa:hover {
+    background-color: var(--tk-forest-deep);
+  }
+
+  @media (min-width: 64rem) {
+    .tk-floating-wa {
+      display: none;
+    }
+  }
+</style>

@@ -95,15 +95,15 @@ export function resolveEventBannerDisplay(
         phase,
         badgeText: 'Dibatalkan',
         badgeTone: 'muted',
-        noteText: 'Agenda ini dibatalkan dan tidak berlangsung sesuai jadwal.',
+        noteText: 'Agenda ini dibatalkan.',
         hideMapCta: true,
       };
     case 'past':
       return {
         phase,
-        badgeText: 'Agenda Terdahulu',
+        badgeText: 'Telah Berlangsung',
         badgeTone: 'muted',
-        noteText: `Agenda terdahulu — jadwal ${whenLabel} telah terlewati.`,
+        noteText: `Kegiatan pada ${whenLabel} telah selesai berlangsung.`,
         hideMapCta: true,
       };
     case 'ongoing':
@@ -111,16 +111,16 @@ export function resolveEventBannerDisplay(
         phase,
         badgeText: 'Berlangsung Hari Ini',
         badgeTone: 'available',
-        noteText: `Sedang berlangsung sesuai jadwal ${whenLabel}.`,
+        noteText: `Kegiatan sedang berlangsung hari ini (${whenLabel}).`,
         hideMapCta: false,
       };
     case 'upcoming':
     default:
       return {
         phase,
-        badgeText: 'Agenda Terencana',
+        badgeText: 'Agenda',
         badgeTone: 'planned',
-        noteText: `Jadwal satu kali pada ${whenLabel} (bukan agenda mingguan otomatis). Status mengikuti waktu WIB.`,
+        noteText: `Terjadwal pada ${whenLabel}.`,
         hideMapCta: false,
       };
   }

@@ -3,7 +3,9 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import EmptyState from '../components/EmptyState.astro';
 import EventBanner from '../components/EventBanner.astro';
+import MapsLink from '../components/MapsLink.astro';
 import SectionHeading from '../components/SectionHeading.astro';
+import WhatsAppCTA from '../components/WhatsAppCTA.astro';
 import { businessConfig } from '../config/business';
 import { publicEvents } from '../data/events';
 import { getEventPhase } from '../utils/event';
@@ -14,23 +16,23 @@ const validEvents = publicEvents.filter((event) => getEventPhase(event) !== 'inv
 
 <BaseLayout
   title={`Agenda — ${brand.name}`}
-  description="Daftar agenda terencana Temu Kain, termasuk jadwal di CFD Alun-Alun Wonosari pada 13 Desember 2026, 06.00–10.00 WIB."
+  description="Jadwal kegiatan Temu Kain di CFD Alun-Alun Wonosari pada Minggu, 13 Desember 2026 pukul 06.00–10.00 WIB."
 >
   <div class="tk-agenda">
     <SectionHeading
       level="h1"
-      eyebrow="Waktu Indonesia Barat (WIB)"
+      eyebrow="Agenda Kegiatan"
       title="Agenda Temu Kain"
-      lead="Setiap agenda yang tercantum adalah jadwal terencana satu kali (bukan agenda mingguan otomatis) dan statusnya menyesuaikan waktu berlangsungnya acara."
+      lead="Temui Temu Kain secara langsung pada jadwal kegiatan berikut atau kunjungi workshop kami di Wonosari."
     />
 
-    <section id="jadwal" class="tk-agenda-list" aria-label="Daftar agenda terencana">
+    <section id="jadwal" class="tk-agenda-list" aria-label="Daftar agenda kegiatan">
       {validEvents.length > 0 ? (
         validEvents.map((event) => <EventBanner event={event} surface="dark" />)
       ) : (
         <EmptyState
-          title="Belum ada agenda terjadwal"
-          message="Saat ini belum ada jadwal kegiatan publik yang tercantum. Anda tetap dapat mengunjungi workshop kami."
+          title="Belum ada agenda terbuka saat ini"
+          message="Anda tetap dapat melihat koleksi kain dan berkonsultasi langsung di workshop kami di Wonosari."
         >
           <ButtonLink href="/kontak#lokasi" variant="secondary">Lokasi Workshop</ButtonLink>
         </EmptyState>
@@ -39,17 +41,17 @@ const validEvents = publicEvents.filter((event) => getEventPhase(event) !== 'inv
 
     <section class="tk-strip tk-agenda-guide" aria-labelledby="panduan-agenda-heading">
       <div class="tk-guide-copy">
-        <h2 id="panduan-agenda-heading" class="tk-guide-title">Informasi Kunjungan Agenda</h2>
+        <h2 id="panduan-agenda-heading" class="tk-guide-title">Kunjungi Workshop Kami</h2>
         <p class="tk-guide-text">
-          Seluruh agenda luar workshop bersifat satu kali pada tanggal dan jam yang tertulis. Jika
-          jadwal belum berlangsung, dibatalkan, atau sudah terlewati, Anda tetap dapat mengunjungi
-          workshop Temu Kain di Wukirsari, Baleharjo, Wonosari.
+          Selain jadwal kegiatan di atas, Anda dapat melihat pilihan kain batik dan lurik serta
+          konsultasi jahit langsung di workshop Temu Kain ({brand.address}) atau melalui WhatsApp.
         </p>
       </div>
       <div class="tk-agenda-actions">
-        <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi Kain</ButtonLink>
+        <WhatsAppCTA context="umum" variant="primary" labelOverride="Chat WhatsApp" />
+        <MapsLink mode="search" variant="secondary" label="Cari Lokasi di Google Maps" />
+        <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi</ButtonLink>
         <ButtonLink href="/jahit" variant="secondary">Layanan Jahit</ButtonLink>
-        <ButtonLink href="/kontak#lokasi" variant="primary">Lokasi Workshop</ButtonLink>
       </div>
     </section>
   </div>

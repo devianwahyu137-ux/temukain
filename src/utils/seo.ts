@@ -1,11 +1,11 @@
-import { businessConfig } from '../config/business.ts';
+import { businessConfig, isPublicLinkReady } from '../config/business.ts';
 import { getVerifiedPlatformUrl } from './links.ts';
 
 export const PUBLIC_SEO_ROUTES = ['/', '/koleksi', '/jahit', '/tentang', '/agenda', '/kontak'] as const;
 
 export function getProductionBaseUrl(): string | null {
   const { productionUrl } = businessConfig.links;
-  if (productionUrl.status !== 'verified' || typeof productionUrl.value !== 'string') {
+  if (!isPublicLinkReady(productionUrl)) {
     return null;
   }
   try {

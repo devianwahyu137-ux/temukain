@@ -1,0 +1,64 @@
+---
+import BrandIcon from './BrandIcon.astro';
+import ButtonLink from './ButtonLink.astro';
+import { getWorkshopMapsLinks } from '../utils/links';
+
+interface Props {
+  mode?: 'search' | 'named' | 'directions';
+  variant?: 'primary' | 'secondary' | 'on-dark' | 'link';
+  fullWidth?: boolean;
+  label?: string;
+}
+
+const {
+  mode = 'search',
+  variant = 'secondary',
+  fullWidth = false,
+  label,
+} = Astro.props;
+
+const { searchUrl, namedSearchUrl, directionsUrl } = getWorkshopMapsLinks();
+const href =
+  mode === 'directions'
+    ? directionsUrl
+    : mode === 'named'
+      ? namedSearchUrl
+      : searchUrl;
+
+const defaultLabel =
+  mode === 'directions' ? 'Petunjuk Arah' : 'Cari Lokasi di Google Maps';
+const text = label ?? defaultLabel;
+const icon = mode === 'directions' ? 'navigation' : 'googleMaps';
+---
+
+{variant === 'link' ? (
+  <a
+    href={href}
+    target="_blank"
+    rel="noopener noreferrer"
+    class="tk-maps-inline"
+  >
+    <BrandIcon name={icon} size={18} />
+    <span>{text}</span>
+  </a>
+) : (
+  <ButtonLink href={href} variant={variant} external fullWidth={fullWidth}>
+    <BrandIcon name={icon} size={18} />
+    <span>{text}</span>
+  </ButtonLink>
+)}
+
+<style>
+  .tk-maps-inline {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: var(--tk-tap-min);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+    text-underline-offset: 0.28em;
+    width: fit-content;
+  }
+</style>

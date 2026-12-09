@@ -1,5 +1,9 @@
 import {
+  buildGoogleMapsDirectionsUrl,
+  buildGoogleMapsNamedSearchUrl,
+  buildGoogleMapsSearchUrl,
   businessConfig,
+  isPublicLinkReady,
   type BusinessConfig,
   type ChannelIcon,
   type LinkStatus,
@@ -7,7 +11,15 @@ import {
 } from '../config/business.ts';
 
 export type SocialPlatform = 'whatsapp' | 'instagram' | 'facebook' | 'tiktok' | 'googleMaps';
-export type WhatsappContextKey = 'umum' | 'batik' | 'lurik' | 'jahit' | 'seragam' | 'bundle';
+export type WhatsappContextKey =
+  | 'umum'
+  | 'batik'
+  | 'lurik'
+  | 'pakaian'
+  | 'kemeja'
+  | 'jahit'
+  | 'bundle'
+  | 'seragam';
 
 export interface ContactChannel {
   key: SocialPlatform;
@@ -28,12 +40,14 @@ export interface PrimaryContactCta {
 }
 
 export const WHATSAPP_CONTEXT_MESSAGES: Record<WhatsappContextKey, string> = {
-  umum: 'Halo Temu Kain, saya ingin bertanya tentang koleksi kain dan layanan jahit.',
-  batik: 'Halo Temu Kain, boleh lihat pilihan motif batik Rp120.000 yang tersedia?',
-  lurik: 'Halo Temu Kain, boleh lihat pilihan kain lurik yang tersedia?',
-  jahit: 'Halo Temu Kain, saya ingin konsultasi model dan biaya jahit.',
-  seragam: 'Halo Temu Kain, saya ingin bertanya tentang pesanan seragam atau busana keluarga.',
-  bundle: 'Halo Temu Kain, apakah paket dua kain batik bertanda Rp230.000 tersedia?',
+  umum: 'Halo Temu Kain! Saya ingin mengetahui informasi koleksi kain dan layanan jahit.',
+  batik: 'Halo Temu Kain! Saya tertarik dengan koleksi kain batik Rp120.000. Boleh lihat pilihan motif yang tersedia?',
+  lurik: 'Halo Temu Kain! Saya ingin melihat pilihan motif kain lurik yang tersedia.',
+  pakaian: 'Halo Temu Kain! Saya ingin melihat koleksi pakaian siap pakai dan pilihan ukurannya.',
+  kemeja: 'Halo Temu Kain! Saya ingin melihat koleksi pakaian siap pakai dan pilihan ukurannya.',
+  jahit: 'Halo Temu Kain! Saya ingin berkonsultasi mengenai model pakaian dan biaya jahit.',
+  bundle: 'Halo Temu Kain! Apakah paket dua kain batik Rp230.000 tersedia? Boleh lihat pilihan motifnya?',
+  seragam: 'Halo Temu Kain! Saya ingin berkonsultasi mengenai pemesanan seragam atau busana keluarga.',
 };
 
 const PLATFORM_RULES: Record<SocialPlatform, { hosts: string[]; pathPattern: RegExp }> = {
@@ -99,7 +113,7 @@ export function validatePlatformUrl(platform: SocialPlatform, rawUrl: string | n
 }
 
 export function getVerifiedPlatformUrl(platform: SocialPlatform, link: ManagedLink): string | null {
-  if (link.status !== 'verified') {
+  if (!isPublicLinkReady(link)) {
     return null;
   }
   return validatePlatformUrl(platform, link.value) ? link.value : null;
@@ -128,28 +142,30 @@ export function getChannelRegistry(links: BusinessConfig['links'] = businessConf
 
   return keys.map((key) => {
     const link = links[key];
-    const verifiedUrl = getVerifiedPlatformUrl(key, link);
+    const activeUrl = getVerifiedPlatformUrl(key, link);
     return {
       key,
       label: link.label ?? DEFAULT_LABELS[key],
       account: inferAccountName(key, link),
       icon: link.icon ?? key,
-      url: verifiedUrl,
+      url: activeUrl,
       rawValue: link.value,
       status: link.status,
-      verified: verifiedUrl !== null,
+      verified: activeUrl !== null,
     };
   });
 }
 
 export function getActiveSocialChannels(
   links: BusinessConfig['links'] = businessConfig.links,
-  options: { includeWhatsapp?: boolean } = {}
+  options: { includeWhatsapp?: boolean; includeMaps?: boolean } = {}
 ): ContactChannel[] {
   const includeWhatsapp = options.includeWhatsapp ?? true;
-  const socialKeys = new Set<SocialPlatform>(
-    includeWhatsapp ? ['whatsapp', 'instagram', 'facebook', 'tiktok'] : ['instagram', 'facebook', 'tiktok']
-  );
+  const includeMaps = options.includeMaps ?? false;
+  const socialKeys = new Set<SocialPlatform>(['instagram', 'facebook', 'tiktok']);
+  if (includeWhatsapp) socialKeys.add('whatsapp');
+  if (includeMaps) socialKeys.add('googleMaps');
+
   return getChannelRegistry(links).filter((channel) => socialKeys.has(channel.key) && channel.verified);
 }
 
@@ -197,7 +213,7 @@ export function getPrimaryContactCta(
   const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
   if (mapsUrl) {
     return {
-      label: 'Lihat Lokasi di Maps',
+      label: 'Cari Lokasi di Google Maps',
       href: mapsUrl,
       external: true,
       kind: 'googleMaps',
@@ -206,8 +222,22 @@ export function getPrimaryContactCta(
 
   return {
     label: 'Lihat lokasi workshop',
-    href: '/kontak',
+    href: '/kontak#lokasi',
     external: false,
     kind: 'fallback',
+  };
+}
+
+export function getWorkshopMapsLinks(brand = businessConfig.brand, links = businessConfig.links) {
+  const listingQuery = `${brand.mapsListingName}, Wonosari, Gunungkidul`;
+  const active = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
+  const searchUrl = active ?? buildGoogleMapsSearchUrl(listingQuery);
+  const namedSearchUrl = buildGoogleMapsNamedSearchUrl(listingQuery);
+  const directionsUrl = buildGoogleMapsDirectionsUrl(listingQuery);
+  return {
+    searchUrl,
+    namedSearchUrl,
+    directionsUrl,
+    isActive: active !== null,
   };
 }

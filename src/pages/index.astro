@@ -1,51 +1,19 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import BrandIcon, { type IconName } from '../components/BrandIcon.astro';
+import BrandIcon from '../components/BrandIcon.astro';
 import ButtonLink from '../components/ButtonLink.astro';
-import ContactCTA from '../components/ContactCTA.astro';
 import EventBanner from '../components/EventBanner.astro';
+import MapsLink from '../components/MapsLink.astro';
+import MultilinkHub from '../components/MultilinkHub.astro';
 import ProductCategory from '../components/ProductCategory.astro';
 import SectionHeading from '../components/SectionHeading.astro';
-import SocialLinks from '../components/SocialLinks.astro';
+import WhatsAppCTA from '../components/WhatsAppCTA.astro';
 import { businessConfig } from '../config/business';
 import { categoryGuides } from '../data/catalog';
 import { formatRupiah } from '../utils/format';
-import { buildWhatsappContextUrl, getVerifiedPlatformUrl } from '../utils/links';
 
-const { brand, links, prices, bundle } = businessConfig;
-
-const waUrl = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
-const igUrl = getVerifiedPlatformUrl('instagram', links.instagram);
-const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
-
+const { brand, prices, bundle } = businessConfig;
 const primaryFourCategories = categoryGuides.slice(0, 4);
-
-const quickLinks: { label: string; note: string; href: string; icon: IconName }[] = [
-  {
-    label: 'Batik & Lurik',
-    note: `${formatRupiah(prices.batik)} · ${formatRupiah(prices.lurik)}`,
-    href: '/koleksi',
-    icon: 'arrow-right',
-  },
-  {
-    label: 'Layanan Jahit',
-    note: 'Custom, keluarga & seragam',
-    href: '/jahit',
-    icon: 'scissors',
-  },
-  {
-    label: 'Jadwal CFD',
-    note: '13 Des 2026 · Wonosari',
-    href: '/agenda',
-    icon: 'calendar',
-  },
-  {
-    label: 'Lokasi Workshop',
-    note: 'Baleharjo, Wonosari',
-    href: '/kontak',
-    icon: 'map-pin',
-  },
-];
 ---
 
 <BaseLayout>
@@ -56,47 +24,26 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
         <h1 id="hero-title" class="tk-hero-title">{brand.tagline}</h1>
         <p class="tk-hero-sales">{brand.salesTagline}</p>
         <p class="tk-hero-desc">
-          Kain batik katun, lurik tenun, dan busana siap pakai dari Wonosari — lengkap dengan
-          layanan jahit custom untuk busana harian, keluarga, dan seragam.
+          Kain batik katun, lurik tenun, busana siap pakai, dan layanan jahit custom keluarga dari
+          Wonosari — rapi, ramah, dan terjangkau.
         </p>
 
-        <div class="tk-hero-actions">
-          <ContactCTA context="umum" />
+        <div class="tk-hero-secondary-actions">
           <ButtonLink href="/koleksi" variant="secondary">
             <span>Lihat Koleksi</span>
             <BrandIcon name="arrow-right" size={18} />
           </ButtonLink>
+          <ButtonLink href="/jahit" variant="secondary">
+            <BrandIcon name="scissors" size={18} />
+            <span>Konsultasi Model</span>
+          </ButtonLink>
         </div>
-
-        <SocialLinks ariaLabel="Media sosial resmi Temu Kain" />
       </div>
 
-      <aside class="tk-hero-plaque" aria-label="Karakter Wastra Temu Kain">
-        <div class="tk-plaque-frame">
-          <p class="tk-plaque-kicker">Wonosari, Gunungkidul</p>
-          <p class="tk-plaque-quote">Rumah Kain &amp; Jahit Keluarga</p>
-          <p class="tk-plaque-meta">Batik Katun · Lurik Tenun · Jahit Custom</p>
-        </div>
-      </aside>
+      <MultilinkHub />
     </section>
 
-    <nav class="tk-quick-section" aria-label="Tautan cepat Temu Kain">
-      <ul class="tk-quick-grid">
-        {quickLinks.map((item) => (
-          <li>
-            <a href={item.href} class="tk-quick-item">
-              <span class="tk-quick-head">
-                <span class="tk-quick-label">{item.label}</span>
-                <BrandIcon name={item.icon} size={18} />
-              </span>
-              <span class="tk-quick-note">{item.note}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-    </nav>
-
-    <section id="agenda" class="tk-section" aria-label="Agenda terdekat">
+    <section id="agenda" class="tk-section" aria-label="Agenda CFD Wonosari">
       <EventBanner surface="dark" compact />
     </section>
 
@@ -106,9 +53,9 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
           id="koleksi-heading"
           eyebrow="Koleksi"
           title="Kain & Busana Siap Pakai"
-          lead="Harga acuan per satuan. Pilihan motif terbaru dapat ditanyakan langsung."
+          lead="Harga per potong maupun per helai. Pilihan motif terbaru dapat ditanyakan via WhatsApp."
         />
-        <a href="/koleksi" class="tk-text-link">Semua kategori &amp; harga &rarr;</a>
+        <a href="/koleksi" class="tk-text-link">Lihat semua kategori &rarr;</a>
       </div>
 
       <div class="tk-category-grid">
@@ -117,12 +64,23 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
         ))}
       </div>
 
-      <p class="tk-collection-footnote">
-        Tersedia pula <strong>Koleksi Hemat</strong> ({formatRupiah(prices.hemat)}/pcs bila tersedia)
-        serta <strong>Paket {bundle.quantity} Kain Batik Bertanda</strong> ({formatRupiah(bundle.price)},
-        hemat {formatRupiah(bundle.saving)}).{' '}
-        <a href="/koleksi" class="tk-inline-link">Lihat detail di Koleksi</a>.
-      </p>
+      <div class="tk-strip tk-promo-summary">
+        <div class="tk-promo-text">
+          <p class="tk-promo-title">
+            One Price Batik Katun {formatRupiah(prices.batik)}/potong &middot; Koleksi Hemat{' '}
+            {formatRupiah(prices.hemat)}/helai
+          </p>
+          <p class="tk-promo-sub">
+            <strong>Paket {bundle.quantity} Kain Batik Bertanda {formatRupiah(bundle.price)}</strong>{' '}
+            (hemat {formatRupiah(bundle.saving)} dari {formatRupiah(bundle.price + bundle.saving)},
+            berlaku sesuai ketersediaan dan tidak digabung promo lain).{' '}
+            <a href="/koleksi" class="tk-inline-link">Detail di Koleksi</a>.
+          </p>
+        </div>
+        <div class="tk-promo-cta">
+          <WhatsAppCTA context="bundle" variant="secondary" labelOverride="Tanya Paket Batik" />
+        </div>
+      </div>
     </section>
 
     <section id="jahit" class="tk-section tk-jahit-split" aria-labelledby="jahit-heading">
@@ -131,78 +89,58 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
           id="jahit-heading"
           eyebrow="Layanan Jahit"
           title="Pilih Kainnya, Kami Jahitkan"
-          lead="Pilih kain dari koleksi Temu Kain atau bawa kain sendiri. Gratis konsultasi model; biaya dan waktu pengerjaan disesuaikan kebutuhan Anda."
+          lead="Gunakan kain dari koleksi Temu Kain atau bawa kain Anda sendiri. Gratis konsultasi model; biaya dan waktu pengerjaan disepakati bersama sebelum pengerjaan."
         />
         <div class="tk-section-actions">
+          <WhatsAppCTA context="jahit" variant="primary" labelOverride="Konsultasi Model" />
           <ButtonLink href="/jahit" variant="secondary">
             <BrandIcon name="scissors" size={18} />
-            <span>Pelajari Layanan Jahit</span>
+            <span>Detail Layanan Jahit</span>
           </ButtonLink>
         </div>
       </div>
 
-      <ol class="tk-step-strip">
-        <li>
-          <span class="tk-step-num">01</span>
-          <span>Pilih kain batik/lurik atau bawa bahan sendiri</span>
-        </li>
-        <li>
-          <span class="tk-step-num">02</span>
-          <span>Konsultasi model &amp; kesepakatan biaya serta waktu</span>
-        </li>
-        <li>
-          <span class="tk-step-num">03</span>
-          <span>Pengerjaan jahit untuk harian, keluarga, atau seragam</span>
-        </li>
-        <li>
-          <span class="tk-step-num">04</span>
-          <span>Pengambilan busana setelah konfirmasi selesai</span>
-        </li>
-      </ol>
+      <div class="tk-jahit-summary-box">
+        <p class="tk-jahit-summary-eyebrow">Empat Langkah Ringkas</p>
+        <p class="tk-jahit-summary-flow">
+          1. Pilih kain &rarr; 2. Konsultasi model, biaya &amp; waktu &rarr; 3. Pengerjaan &rarr; 4. Pengambilan
+        </p>
+        <div class="tk-jahit-anchors">
+          <a href="/jahit#model-jahitan" class="tk-anchor-pill">Inspirasi Model (6 Kategori) &rarr;</a>
+          <a href="/jahit#seragam" class="tk-anchor-pill">Seragam &amp; Busana Keluarga &rarr;</a>
+        </div>
+      </div>
     </section>
 
     <section class="tk-strip tk-story-band" aria-labelledby="cerita-heading">
       <div class="tk-story-band-inner">
-        <h2 id="cerita-heading" class="tk-story-band-title">Usaha Kain &amp; Jahit Keluarga</h2>
+        <h2 id="cerita-heading" class="tk-story-band-title">Usaha Kain &amp; Jahit Keluarga di Wonosari</h2>
         <p class="tk-prose">
           Temu Kain tumbuh di Wukirsari, Baleharjo, Wonosari, Gunungkidul sebagai rumah kain dan
-          jahit keluarga yang ramah dan terjangkau — merawat kehangatan batik dan lurik Nusantara
-          dalam potongan yang nyaman dipakai sehari-hari maupun acara bersama.
+          jahit keluarga yang ramah dan terjangkau — membantu Anda memilih kain batik maupun lurik
+          lalu menjahitkannya dengan nyaman untuk keseharian hingga acara bersama.
         </p>
         <a href="/tentang" class="tk-text-link">Kenali Temu Kain &rarr;</a>
       </div>
     </section>
 
     <section id="lokasi" class="tk-section tk-contact-compact" aria-labelledby="lokasi-heading">
-      <SectionHeading id="lokasi-heading" eyebrow="Workshop" title="Temui Kami di Wonosari" />
+      <SectionHeading id="lokasi-heading" eyebrow="Workshop" title="Lokasi & Arah Workshop" />
       <div class="tk-contact-row">
-        <div class="tk-stack">
+        <div class="tk-location-info">
+          <p class="tk-location-listing">
+            Google Maps: <strong>{brand.mapsListingName}</strong> &middot; Plus Code{' '}
+            <strong>{brand.plusCode}</strong>
+          </p>
           <p class="tk-location-address">{brand.address}</p>
-          <p class="tk-location-sub">Wonosari, Gunungkidul · Waktu Indonesia Barat (WIB)</p>
         </div>
         <div class="tk-contact-buttons">
-          <ButtonLink href="/kontak" variant="secondary">
-            <BrandIcon name="map-pin" size={18} />
-            <span>Halaman Kontak &amp; Salin Alamat</span>
+          <MapsLink mode="search" variant="primary" label="Cari Lokasi di Google Maps" />
+          <MapsLink mode="directions" variant="secondary" label="Petunjuk Arah" />
+          <ButtonLink href="/kontak#lokasi" variant="secondary">
+            <BrandIcon name="copy" size={18} />
+            <span>Kontak &amp; Salin Alamat</span>
           </ButtonLink>
-          {mapsUrl && (
-            <ButtonLink href={mapsUrl} variant="secondary" external>
-              <BrandIcon name="map-pin" size={18} />
-              <span>Google Maps</span>
-            </ButtonLink>
-          )}
-          {waUrl && (
-            <ButtonLink href={buildWhatsappContextUrl(waUrl, 'umum') ?? waUrl} variant="primary" external>
-              <BrandIcon name="whatsapp" size={18} />
-              <span>Chat WhatsApp</span>
-            </ButtonLink>
-          )}
-          {igUrl && (
-            <ButtonLink href={igUrl} variant="secondary" external>
-              <BrandIcon name="instagram" size={18} />
-              <span>@temukain_</span>
-            </ButtonLink>
-          )}
         </div>
       </div>
     </section>
@@ -216,11 +154,10 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     gap: var(--tk-section-gap);
   }
 
-  /* Hero Editorial (no layered giant card box) */
   .tk-hero {
     display: grid;
     gap: var(--tk-space-5);
-    align-items: center;
+    align-items: start;
     padding-bottom: var(--tk-space-6);
     border-bottom: 1px solid var(--tk-border);
   }
@@ -256,115 +193,21 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     max-width: var(--tk-reading-max);
   }
 
-  .tk-hero-actions {
+  .tk-hero-secondary-actions {
     display: flex;
     flex-wrap: wrap;
     gap: var(--tk-space-3);
     margin-top: var(--tk-space-1);
   }
 
-  .tk-hero-actions > :global(*) {
-    flex: 1 1 100%;
+  .tk-hero-secondary-actions > :global(*) {
+    flex: 1 1 11rem;
   }
 
-  /* Typography-led weave plaque (140-180px mobile strip, 4:3 desktop) */
-  .tk-hero-plaque {
-    min-width: 0;
-    padding: var(--tk-space-4);
-    border-radius: var(--tk-radius-md);
-    background-color: var(--tk-forest);
-    background-image: repeating-linear-gradient(
-      90deg,
-      rgba(243, 235, 221, 0.045) 0 1px,
-      transparent 1px 16px
-    );
-    color: var(--tk-cotton);
-  }
-
-  .tk-plaque-frame {
-    height: 100%;
-    min-height: 120px;
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    gap: var(--tk-space-2);
-    padding: var(--tk-space-4);
-    border: 1px solid rgba(183, 154, 103, 0.48);
-    border-radius: var(--tk-radius-sm);
-  }
-
-  .tk-plaque-kicker {
-    font-size: var(--tk-text-xs);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--tk-gold-on-dark);
-  }
-
-  .tk-plaque-quote {
-    font-family: var(--tk-font-serif);
-    font-style: italic;
-    font-weight: 500;
-    font-size: clamp(1.375rem, 2.3vw, 2.125rem);
-    line-height: 1.15;
-    color: var(--tk-cotton);
-  }
-
-  .tk-plaque-meta {
-    font-size: var(--tk-text-xs);
-    color: rgba(243, 235, 221, 0.85);
-  }
-
-  /* Quick Links (1 col @320, 2x2 @360+, 4 col @768+) */
-  .tk-quick-grid {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--tk-grid-gap);
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .tk-quick-item {
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    gap: 0.25rem;
-    min-height: var(--tk-tap-target);
-    padding: var(--tk-space-3) var(--tk-space-4);
-    border-radius: var(--tk-radius-md);
-    border: 1px solid var(--tk-border);
-    background-color: var(--tk-surface);
-    text-decoration: none;
-    transition: border-color var(--tk-transition), background-color var(--tk-transition);
-  }
-
-  .tk-quick-item:hover {
-    border-color: var(--tk-border-strong);
-    background-color: var(--tk-cotton-tint);
-  }
-
-  .tk-quick-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--tk-space-2);
-  }
-
-  .tk-quick-label {
-    font-size: var(--tk-text-sm);
-    font-weight: 600;
-  }
-
-  .tk-quick-note {
-    font-size: var(--tk-text-xs);
-    color: var(--tk-text-muted);
-  }
-
-  /* Sections */
   .tk-section {
     display: flex;
     flex-direction: column;
-    gap: var(--tk-space-5);
+    gap: var(--tk-space-4);
   }
 
   .tk-section-head-row {
@@ -381,31 +224,52 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     min-height: var(--tk-tap-min);
     font-size: var(--tk-text-sm);
     font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
     text-underline-offset: 0.3em;
-  }
-
-  .tk-inline-link {
-    font-weight: 600;
-    text-underline-offset: 0.25em;
   }
 
   .tk-category-grid {
     display: grid;
     gap: var(--tk-grid-gap);
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   }
 
-  .tk-collection-footnote {
+  .tk-promo-summary {
+    display: flex;
+    flex-direction: column;
+    gap: var(--tk-space-3);
+  }
+
+  .tk-promo-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+
+  .tk-promo-title {
+    font-weight: 700;
+    color: var(--tk-text);
+  }
+
+  .tk-promo-sub {
     font-size: var(--tk-text-sm);
     color: var(--tk-text-muted);
     max-width: var(--tk-reading-max);
   }
 
-  /* Jahit editorial split */
+  .tk-inline-link {
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+    text-underline-offset: 0.2em;
+  }
+
   .tk-jahit-split {
     display: grid;
     gap: var(--tk-space-5);
-    padding-block: var(--tk-space-6);
+    align-items: center;
+    padding-block: var(--tk-space-5);
     border-top: 1px solid var(--tk-border);
     border-bottom: 1px solid var(--tk-border);
   }
@@ -414,6 +278,7 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     display: flex;
     flex-direction: column;
     gap: var(--tk-space-4);
+    min-width: 0;
   }
 
   .tk-section-actions {
@@ -422,63 +287,78 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     gap: var(--tk-space-3);
   }
 
-  .tk-step-strip {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    gap: var(--tk-space-3);
-  }
-
-  .tk-step-strip li {
+  .tk-jahit-summary-box {
     display: flex;
-    align-items: baseline;
+    flex-direction: column;
     gap: var(--tk-space-3);
-    padding-bottom: var(--tk-space-3);
-    border-bottom: 1px solid var(--tk-border);
-    font-size: var(--tk-text-sm);
+    padding: var(--tk-space-4);
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border);
+    background-color: var(--tk-surface);
+    min-width: 0;
   }
 
-  .tk-step-strip li:last-child {
-    padding-bottom: 0;
-    border-bottom: 0;
-  }
-
-  .tk-step-num {
-    font-family: var(--tk-font-serif);
-    font-size: var(--tk-text-lg);
+  .tk-jahit-summary-eyebrow {
+    font-size: var(--tk-text-xs);
     font-weight: 600;
-    color: var(--tk-soga);
-    flex-shrink: 0;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
   }
 
-  /* Story strip */
+  .tk-jahit-summary-flow {
+    font-weight: 600;
+    color: var(--tk-text);
+  }
+
+  .tk-jahit-anchors {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-2) var(--tk-space-4);
+  }
+
+  .tk-anchor-pill {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tk-tap-min);
+    font-size: var(--tk-text-sm);
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+    text-underline-offset: 0.25em;
+  }
+
   .tk-story-band-inner {
     display: flex;
     flex-direction: column;
     gap: var(--tk-space-3);
-    align-items: flex-start;
   }
 
   .tk-story-band-title {
     font-size: var(--tk-text-xl);
   }
 
-  /* Contact compact */
   .tk-contact-row {
     display: flex;
     flex-direction: column;
     gap: var(--tk-space-4);
   }
 
-  .tk-location-address {
-    font-weight: 600;
-    font-size: var(--tk-text-lg);
+  .tk-location-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    min-width: 0;
   }
 
-  .tk-location-sub {
+  .tk-location-listing {
     font-size: var(--tk-text-sm);
     color: var(--tk-text-muted);
+  }
+
+  .tk-location-address {
+    font-size: var(--tk-text-lg);
+    font-weight: 600;
   }
 
   .tk-contact-buttons {
@@ -487,48 +367,44 @@ const quickLinks: { label: string; note: string; href: string; icon: IconName }[
     gap: var(--tk-space-3);
   }
 
-  @media (min-width: 22.5rem) {
-    .tk-quick-grid,
-    .tk-category-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (min-width: 30rem) {
-    .tk-hero-actions > :global(*) {
-      flex: 0 1 auto;
-    }
-  }
-
   @media (min-width: 48rem) {
-    .tk-hero {
-      grid-template-columns: 48fr 52fr;
-      gap: var(--tk-space-7);
-      padding-block: var(--tk-space-4) var(--tk-space-8);
+    .tk-promo-summary {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
     }
 
-    .tk-hero-plaque {
-      aspect-ratio: 4 / 3;
-    }
-
-    .tk-quick-grid {
-      grid-template-columns: repeat(4, minmax(0, 1fr));
+    .tk-promo-cta {
+      flex-shrink: 0;
     }
 
     .tk-jahit-split {
-      grid-template-columns: 1fr 1fr;
-      align-items: start;
-      gap: var(--tk-space-7);
+      grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+      gap: var(--tk-space-6);
     }
 
     .tk-contact-row {
       flex-direction: row;
+      align-items: center;
       justify-content: space-between;
+    }
+  }
+
+  /* Two-column hero on tablet landscape / iPad Pro portrait+ / desktop (>= 56rem / 896px) */
+  @media (min-width: 56rem) {
+    .tk-hero {
+      grid-template-columns: minmax(0, 1.02fr) minmax(0, 0.98fr);
+      gap: var(--tk-space-6);
       align-items: center;
     }
   }
 
   @media (min-width: 64rem) {
+    .tk-hero {
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+      gap: var(--tk-space-7);
+    }
+
     .tk-category-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }

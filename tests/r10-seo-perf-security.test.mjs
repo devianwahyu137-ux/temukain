@@ -38,7 +38,13 @@ test('R10 built HTML heading order, WebP/AVIF picture pipeline, and initial byte
     for (let i = 1; i < headings.length; i += 1) {
       assert.ok(headings[i] <= headings[i - 1] + 1, `${rel} skipped heading level ${headings[i - 1]} -> ${headings[i]}`);
     }
-    assert.doesNotMatch(html, /<link[^>]+href="https?:\/\//i, `${rel} must avoid external stylesheet links`);
+    const externalLinks = [...html.matchAll(/<link[^>]+href="(https?:\/\/[^"]+)"/gi)].map((m) => m[1]);
+    for (const href of externalLinks) {
+      assert.ok(
+        href.startsWith('https://temukain.vercel.app/'),
+        `${rel} must avoid external <link> origins (found ${href})`
+      );
+    }
   }
 
   for (const base of ['temu-kain-logo-horizontal', 'temu-kain-logo-sm', 'temu-kain-logo', 'temu-kain-icon']) {

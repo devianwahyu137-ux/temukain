@@ -1,0 +1,39 @@
+---
+import BrandIcon from './BrandIcon.astro';
+import ButtonLink from './ButtonLink.astro';
+import { businessConfig } from '../config/business';
+import { getPrimaryContactCta, type WhatsappContextKey } from '../utils/links';
+
+interface Props {
+  context?: WhatsappContextKey;
+  variant?: 'primary' | 'secondary' | 'on-dark';
+  fullWidth?: boolean;
+  labelOverride?: string;
+}
+
+const {
+  context = 'umum',
+  variant = 'primary',
+  fullWidth = false,
+  labelOverride,
+} = Astro.props;
+
+const cta = getPrimaryContactCta(businessConfig.links, context);
+const displayLabel = labelOverride && cta.kind === 'whatsapp' ? labelOverride : cta.label;
+const iconName =
+  cta.kind === 'whatsapp'
+    ? 'whatsapp'
+    : cta.kind === 'instagram'
+      ? 'instagram'
+      : 'googleMaps';
+---
+
+<ButtonLink
+  href={cta.href}
+  variant={variant}
+  external={cta.external}
+  fullWidth={fullWidth}
+>
+  <BrandIcon name={iconName} size={20} />
+  <span>{displayLabel}</span>
+</ButtonLink>

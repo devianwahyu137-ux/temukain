@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { isPublicLinkReady } from '../src/config/business.ts';
 
 const root = process.cwd();
 
@@ -37,11 +38,22 @@ test('brand master assets and proportional public logo exist', () => {
   assert.equal(fs.statSync(masterMain).size, fs.statSync(path.join(root, 'logo utama.png')).size);
 });
 
-test('src/config/business.ts keeps pending links null and non-verified', () => {
+test('src/config/business.ts configures official V3 links cleanly and keeps external catalogs disabled until available', () => {
   const tsSource = fs.readFileSync(path.join(root, 'src', 'config', 'business.ts'), 'utf8');
-  assert.match(tsSource, /facebook:\s*\{\s*value:\s*null,\s*status:\s*'pending'/);
-  assert.match(tsSource, /tiktok:\s*\{\s*value:\s*null,\s*status:\s*'pending'/);
-  assert.match(tsSource, /googleMaps:\s*\{\s*value:\s*null,\s*status:\s*'pending'/);
-  assert.match(tsSource, /productionUrl:\s*\{\s*value:\s*null,\s*status:\s*'pending'/);
+  assert.match(tsSource, /https:\/\/wa\.me\/628813858262/);
+  assert.match(tsSource, /https:\/\/www\.instagram\.com\/temukain_\//);
+  assert.match(tsSource, /https:\/\/www\.facebook\.com\/share\/1EQMEVCksc\/\?mibextid=wwXIfr/);
+  assert.match(tsSource, /https:\/\/www\.tiktok\.com\/@temu\.kain/);
+  assert.match(tsSource, /https:\/\/temukain\.vercel\.app\//);
+  assert.match(tsSource, /2J97\+469/);
+  assert.match(tsSource, /Surya Tailor \(Temu Kain\)/);
+  assert.match(tsSource, /catalogExternal:\s*\{\s*value:\s*null,\s*enabled:\s*false,\s*status:\s*'pending'/);
   assert.match(tsSource, /isPublicLinkReady/);
+
+  assert.equal(isPublicLinkReady({ value: 'https://temukain.vercel.app/', enabled: true, status: 'owner_provided' }), true);
+  assert.equal(isPublicLinkReady({ value: 'https://temukain.vercel.app/', enabled: true, status: 'verified' }), true);
+  assert.equal(isPublicLinkReady({ value: 'https://temukain.vercel.app/', enabled: false, status: 'verified' }), false);
+  assert.equal(isPublicLinkReady({ value: 'https://temukain.vercel.app/', enabled: true, status: 'pending_verification' }), false);
+  assert.equal(isPublicLinkReady({ value: 'http://temukain.vercel.app/', enabled: true, status: 'verified' }), false);
+  assert.equal(isPublicLinkReady({ value: null, enabled: true, status: 'pending' }), false);
 });

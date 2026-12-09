@@ -3,6 +3,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import ButtonLink from '../components/ButtonLink.astro';
 import Card from '../components/Card.astro';
+import MapsLink from '../components/MapsLink.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import SocialLinks from '../components/SocialLinks.astro';
 import { businessConfig } from '../config/business';
@@ -15,8 +16,7 @@ import {
 const { brand, links } = businessConfig;
 
 const waUrl = getVerifiedPlatformUrl('whatsapp', links.whatsapp);
-const mapsUrl = getVerifiedPlatformUrl('googleMaps', links.googleMaps);
-const activeSocials = getActiveSocialChannels(links);
+const activeSocials = getActiveSocialChannels(links, { includeWhatsapp: false, includeMaps: false });
 
 const waNumberDisplay =
   links.whatsapp.account ?? (waUrl ? waUrl.replace('https://wa.me/', '+') : null);
@@ -25,24 +25,28 @@ const waPrimaryHref = waUrl ? (buildWhatsappContextUrl(waUrl, 'umum') ?? waUrl) 
 const contextualWaLinks = waUrl
   ? [
       {
-        label: 'Tanya Motif Batik (Rp120.000)',
+        label: 'Koleksi Batik (Rp120.000)',
         href: buildWhatsappContextUrl(waUrl, 'batik'),
       },
       {
-        label: 'Tanya Kain Lurik (Rp110.000)',
+        label: 'Kain Lurik (Rp110.000)',
         href: buildWhatsappContextUrl(waUrl, 'lurik'),
       },
       {
-        label: 'Konsultasi Jahit Custom',
+        label: 'Pakaian Siap Pakai',
+        href: buildWhatsappContextUrl(waUrl, 'pakaian'),
+      },
+      {
+        label: 'Konsultasi Jahit',
         href: buildWhatsappContextUrl(waUrl, 'jahit'),
+      },
+      {
+        label: 'Paket 2 Kain (Rp230.000)',
+        href: buildWhatsappContextUrl(waUrl, 'bundle'),
       },
       {
         label: 'Seragam & Busana Keluarga',
         href: buildWhatsappContextUrl(waUrl, 'seragam'),
-      },
-      {
-        label: 'Tanya Paket 2 Kain (Rp230.000)',
-        href: buildWhatsappContextUrl(waUrl, 'bundle'),
       },
     ].filter((item): item is { label: string; href: string } => Boolean(item.href))
   : [];
@@ -50,50 +54,21 @@ const contextualWaLinks = waUrl
 
 <BaseLayout
   title={`Kontak & Lokasi — ${brand.name}`}
-  description={`Alamat workshop dan kanal resmi ${brand.name} di Wonosari, Gunungkidul.`}
+  description={`WhatsApp, Instagram, Facebook, TikTok, dan lokasi Google Maps workshop ${brand.name} (${brand.mapsListingName}) di Wonosari, Gunungkidul.`}
+  hideFloatingWhatsapp
 >
   <div class="tk-kontak">
     <SectionHeading
       level="h1"
       eyebrow="Kontak & Lokasi"
       title="Mari terhubung."
-      lead="Kunjungi workshop kami di Wonosari atau hubungi kanal resmi Temu Kain yang tersedia."
+      lead="Hubungi kami langsung melalui WhatsApp, ikuti media sosial resmi Temu Kain, atau kunjungi workshop kami di Wonosari."
     />
 
     <div class="tk-grid-2">
       <Card padding="lg">
-        <section id="lokasi" class="tk-stack" aria-labelledby="alamat-heading">
-          <h2 id="alamat-heading" class="tk-card-title">Workshop Temu Kain</h2>
-          <p class="tk-address-text" id="alamat-workshop" tabindex="-1">
-            {brand.address}
-          </p>
-          <p class="tk-muted">Wonosari, Gunungkidul · Waktu Indonesia Barat (WIB)</p>
-
-          <div class="tk-actions">
-            <button
-              type="button"
-              class="tk-copy-btn"
-              data-copy-text={brand.address}
-              data-copy-label="Alamat workshop"
-              data-copy-target-id="alamat-workshop"
-            >
-              <BrandIcon name="copy" size={18} />
-              <span>Salin Alamat</span>
-            </button>
-            {mapsUrl && (
-              <ButtonLink href={mapsUrl} variant="secondary" external>
-                <BrandIcon name="map-pin" size={18} />
-                <span>Buka Google Maps</span>
-              </ButtonLink>
-            )}
-          </div>
-          <p class="tk-copy-feedback" role="status" aria-live="polite" data-copy-feedback></p>
-        </section>
-      </Card>
-
-      <Card padding="lg">
         <section id="sosial" class="tk-stack" aria-labelledby="kanal-heading">
-          <h2 id="kanal-heading" class="tk-card-title">Konsultasi &amp; Media Sosial</h2>
+          <h2 id="kanal-heading" class="tk-card-title">WhatsApp &amp; Media Sosial</h2>
 
           {waPrimaryHref && waNumberDisplay ? (
             <div class="tk-stack">
@@ -103,9 +78,7 @@ const contextualWaLinks = waUrl
                   <span>Chat WhatsApp ({waNumberDisplay})</span>
                 </ButtonLink>
               </div>
-              <p class="tk-muted">
-                Atau pilih topik pertanyaan berikut untuk membuka pesan WhatsApp siap kirim:
-              </p>
+              <p class="tk-muted">Pilih topik pertanyaan untuk membuka pesan WhatsApp siap kirim:</p>
               <div class="tk-actions">
                 {contextualWaLinks.map((item) => (
                   <ButtonLink href={item.href} variant="secondary" external>
@@ -124,33 +97,72 @@ const contextualWaLinks = waUrl
                 </button>
               </div>
             </div>
-          ) : activeSocials.length > 0 ? (
-            <p class="tk-muted">
-              Hubungi Temu Kain melalui kanal media sosial resmi di bawah ini atau kunjungi workshop
-              kami di Wukirsari, Baleharjo, Wonosari.
-            </p>
           ) : (
-            <div class="tk-stack">
-              <p class="tk-muted">
-                Silakan kunjungi langsung workshop kami di Wukirsari, Baleharjo, Wonosari untuk
-                melihat pilihan kain batik, lurik, serta berdiskusi langsung mengenai jahitan.
-              </p>
-              <div class="tk-actions">
-                <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi Kain</ButtonLink>
-                <ButtonLink href="/jahit" variant="secondary">Pelajari Layanan Jahit</ButtonLink>
-              </div>
-            </div>
+            <p class="tk-muted">
+              Silakan kunjungi langsung alamat workshop kami di {brand.address}.
+            </p>
           )}
 
           {activeSocials.length > 0 && (
             <div class="tk-social-wrap">
-              <p class="tk-social-heading">Kanal Resmi</p>
-              <SocialLinks channels={activeSocials} showAccountLabel />
+              <p class="tk-social-heading">Media Sosial Resmi</p>
+              <SocialLinks
+                channels={activeSocials}
+                showAccountLabel
+                ariaLabel="Akun resmi Instagram, Facebook, dan TikTok Temu Kain"
+              />
             </div>
           )}
         </section>
       </Card>
+
+      <Card padding="lg">
+        <section id="lokasi" class="tk-stack" aria-labelledby="alamat-heading">
+          <h2 id="alamat-heading" class="tk-card-title">Lokasi Workshop</h2>
+
+          <div class="tk-listing-box">
+            <p class="tk-listing-label">Nama Listing Google Maps</p>
+            <p class="tk-listing-name">{brand.mapsListingName}</p>
+            <p class="tk-listing-note">
+              Temu Kain terdaftar di Google Maps dengan nama listing di atas pada Plus Code{' '}
+              <strong>{brand.plusCode}</strong>.
+            </p>
+          </div>
+
+          <div class="tk-stack">
+            <p class="tk-address-text" id="alamat-workshop" tabindex="-1">
+              {brand.addressFull}
+            </p>
+            <p class="tk-muted">Alamat ringkas: {brand.address}</p>
+          </div>
+
+          <div class="tk-actions">
+            <MapsLink mode="search" variant="primary" label="Cari Lokasi di Google Maps" />
+            <MapsLink mode="directions" variant="secondary" label="Petunjuk Arah" />
+            <button
+              type="button"
+              class="tk-copy-btn"
+              data-copy-text={brand.addressFull}
+              data-copy-label="Alamat workshop"
+              data-copy-target-id="alamat-workshop"
+            >
+              <BrandIcon name="copy" size={18} />
+              <span>Salin Alamat</span>
+            </button>
+          </div>
+          <p class="tk-copy-feedback" role="status" aria-live="polite" data-copy-feedback></p>
+        </section>
+      </Card>
     </div>
+
+    <section class="tk-strip tk-kontak-nav" aria-label="Jelajahi halaman Temu Kain">
+      <div class="tk-actions">
+        <ButtonLink href="/koleksi" variant="secondary">Lihat Koleksi</ButtonLink>
+        <ButtonLink href="/jahit" variant="secondary">Layanan Jahit</ButtonLink>
+        <ButtonLink href="/agenda" variant="secondary">Agenda CFD</ButtonLink>
+        <ButtonLink href="/tentang" variant="secondary">Tentang Temu Kain</ButtonLink>
+      </div>
+    </section>
   </div>
 </BaseLayout>
 
@@ -185,7 +197,7 @@ const contextualWaLinks = waUrl
         await navigator.clipboard.writeText(text);
         return true;
       } catch {
-        // Fallback ke textarea selection + execCommand di bawah
+        // Fallback below
       }
     }
 
@@ -244,14 +256,49 @@ const contextualWaLinks = waUrl
   .tk-grid-2 {
     display: grid;
     gap: var(--tk-grid-gap);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-grid-2 > :global(*) {
+    min-width: 0;
   }
 
   .tk-card-title {
     font-size: var(--tk-text-xl);
   }
 
+  .tk-listing-box {
+    padding: var(--tk-space-3) var(--tk-space-4);
+    border-radius: var(--tk-radius-sm);
+    border: 1px solid var(--tk-border);
+    background-color: var(--tk-bg);
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+
+  .tk-listing-label {
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--tk-text-muted);
+  }
+
+  .tk-listing-name {
+    font-family: var(--tk-font-serif);
+    font-size: var(--tk-text-h3);
+    font-weight: 600;
+    color: var(--tk-text);
+  }
+
+  .tk-listing-note {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+  }
+
   .tk-address-text {
-    font-size: var(--tk-text-lg);
+    font-size: var(--tk-text-base);
     font-weight: 600;
   }
 
@@ -278,9 +325,11 @@ const contextualWaLinks = waUrl
 
   .tk-copy-btn {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: var(--tk-space-2);
+    max-width: 100%;
     min-height: var(--tk-tap-target);
     padding: 0.65rem 1.25rem;
     border-radius: var(--tk-radius-md);
@@ -290,6 +339,8 @@ const contextualWaLinks = waUrl
     font-family: var(--tk-font-sans);
     font-size: var(--tk-text-base);
     font-weight: 600;
+    text-align: center;
+    overflow-wrap: anywhere;
     cursor: pointer;
     transition: background-color var(--tk-transition);
   }
@@ -321,7 +372,7 @@ const contextualWaLinks = waUrl
     color: var(--tk-text-muted);
   }
 
-  @media (min-width: 48rem) {
+  @media (min-width: 56rem) {
     .tk-grid-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }

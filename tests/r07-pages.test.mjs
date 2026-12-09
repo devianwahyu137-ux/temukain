@@ -7,7 +7,6 @@ import {
   getEventPhase,
   resolveEventBannerDisplay,
 } from '../src/utils/event.ts';
-import { businessConfig } from '../src/config/business.ts';
 import {
   getActiveSocialChannels,
   getPrimaryContactCta,
@@ -33,9 +32,9 @@ test('R07 event boundary tests cover upcoming, ongoing, past, cancelled, and inv
   );
   assert.ok(before);
   assert.equal(before.phase, 'upcoming');
-  assert.equal(before.badgeText, 'Agenda Terencana');
+  assert.equal(before.badgeText, 'Agenda');
   assert.equal(before.hideMapCta, false);
-  assert.match(before.noteText, /bukan agenda mingguan otomatis/i);
+  assert.match(before.noteText, /Terjadwal pada/i);
 
   // Exact start -> ongoing
   const atStart = resolveEventBannerDisplay(
@@ -63,7 +62,7 @@ test('R07 event boundary tests cover upcoming, ongoing, past, cancelled, and inv
   );
   assert.ok(after);
   assert.equal(after.phase, 'past');
-  assert.equal(after.badgeText, 'Agenda Terdahulu');
+  assert.equal(after.badgeText, 'Telah Berlangsung');
   assert.equal(after.hideMapCta, true);
   assert.doesNotMatch(after.noteText, /berhasil dilaksanakan|sukses/i);
 
@@ -94,13 +93,13 @@ test('R07 /tentang renders factual family story, 3 sections, and CTAs without fa
 
   assert.match(html, /Tentang Temu Kain/);
   assert.match(html, /Wukirsari, Baleharjo, Wonosari, Gunungkidul/);
-  assert.match(html, /Pengembangan Koleksi Kain/);
-  assert.match(html, /Layanan Jahit &amp; Konsultasi Terbuka/);
+  assert.match(html, /Pilihan Kain &amp; Harga Jelas/);
+  assert.match(html, /Keahlian Jahit Keluarga &amp; Konsultasi Terbuka/);
   assert.match(html, /id="workshop"/);
-  assert.match(html, /Dokumentasi workshop kami/);
+  assert.match(html, /Workshop Temu Kain di Wonosari/);
+  assert.match(html, /https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=Surya%20Tailor%20\(Temu%20Kain\)%2C%20Wonosari%2C%20Gunungkidul/);
   assert.match(html, /href="\/koleksi"/);
   assert.match(html, /href="\/jahit"/);
-  assert.match(html, /href="\/kontak#lokasi"/);
 
   assert.doesNotMatch(
     html,
@@ -109,7 +108,7 @@ test('R07 /tentang renders factual family story, 3 sections, and CTAs without fa
   assert.doesNotMatch(html, /\bkamu\b/i);
 });
 
-test('R07 /agenda preserves 13 Dec 2026 06.00-10.00 WIB, anchors, and non-recurring fallback', () => {
+test('R07 /agenda preserves 13 Dec 2026 06.00-10.00 WIB, anchors, and clean Indonesian copy', () => {
   const html = fs.readFileSync(path.join(distDir, 'agenda', 'index.html'), 'utf8');
 
   assert.match(html, /id="jadwal"/);
@@ -117,9 +116,10 @@ test('R07 /agenda preserves 13 Dec 2026 06.00-10.00 WIB, anchors, and non-recurr
   assert.match(html, /data-event-end="2026-12-13T10:00:00\+07:00"/);
   assert.match(html, /13 Desember 2026/);
   assert.match(html, /06\.00–10\.00 WIB/);
-  assert.match(html, /bukan agenda mingguan otomatis/i);
-  assert.match(html, /href="\/kontak#lokasi"/);
-  assert.doesNotMatch(html, /Lihat Lokasi Agenda/);
+  assert.match(html, /Cari Lokasi CFD/);
+  assert.match(html, /https:\/\/www\.google\.com\/maps\/search\/\?api=1&amp;query=Alun-Alun%20Wonosari%2C%20Gunungkidul/);
+  assert.doesNotMatch(html, /bukan agenda mingguan otomatis/i);
+  assert.doesNotMatch(html, /Agenda terencana satu kali/i);
   assert.doesNotMatch(html, /Asia\/Jakarta/);
 });
 
@@ -130,7 +130,7 @@ test('R07 /kontak & Footer pass title, anchor, clipboard live-region, partial so
   assert.match(html, /id="lokasi"/);
   assert.match(html, /id="alamat-workshop"/);
   assert.match(html, /id="sosial"/);
-  assert.match(html, /data-copy-text="Wukirsari, Baleharjo, Wonosari, Gunungkidul, DI Yogyakarta"/);
+  assert.match(html, /data-copy-text="2J97\+469, Wukirsari, Baleharjo, Kecamatan Wonosari, Kabupaten Gunungkidul, Daerah Istimewa Yogyakarta, Indonesia"/);
   assert.match(html, /data-copy-target-id="alamat-workshop"/);
   assert.match(html, /role="status" aria-live="polite" data-copy-feedback/);
   assert.doesNotMatch(html, /menunggu verifikasi/i);
@@ -145,14 +145,21 @@ test('R07 /kontak & Footer pass title, anchor, clipboard live-region, partial so
 
   // Partial social & WA/Maps verification helper states
   const tiktokOnlyLinks = {
-    ...businessConfig.links,
+    whatsapp: { value: null, status: 'pending', enabled: false },
+    instagram: { value: null, status: 'pending', enabled: false },
+    facebook: { value: null, status: 'pending', enabled: false },
     tiktok: {
-      value: 'https://www.tiktok.com/@temukain_',
+      value: 'https://www.tiktok.com/@temu.kain',
       status: 'verified',
+      enabled: true,
       label: 'TikTok',
-      account: '@temukain_',
+      account: '@temu.kain',
       icon: 'tiktok',
     },
+    googleMaps: { value: null, status: 'pending', enabled: false },
+    productionUrl: { value: null, status: 'pending', enabled: false },
+    catalogExternal: { value: null, status: 'pending', enabled: false },
+    tailoringCatalogExternal: { value: null, status: 'pending', enabled: false },
   };
   const partials = getActiveSocialChannels(tiktokOnlyLinks);
   assert.deepEqual(partials.map((c) => c.key), ['tiktok']);

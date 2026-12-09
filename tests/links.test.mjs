@@ -59,15 +59,18 @@ test('buildWhatsappMessageUrl encodes Indonesian characters safely', () => {
   );
 });
 
-test('built /kontak renders address, copy fallback, and hides unverified links', () => {
+test('built /kontak renders Surya Tailor listing, Plus Code, all active V3 social links, and copy fallback', () => {
   const html = fs.readFileSync(path.join(root, 'dist', 'kontak', 'index.html'), 'utf8');
 
   assert.match(html, /Wukirsari, Baleharjo, Wonosari, Gunungkidul, DI Yogyakarta/);
+  assert.match(html, /Surya Tailor \(Temu Kain\)/);
+  assert.match(html, /2J97\+469/);
+  assert.match(html, /Surya%20Tailor%20\(Temu%20Kain\)%2C%20Wonosari%2C%20Gunungkidul/);
   assert.match(html, /data-copy-text/);
   assert.match(html, /data-copy-feedback/);
-  assert.doesNotMatch(html, /wa\.me/);
-  assert.doesNotMatch(html, /instagram\.com/);
-  assert.doesNotMatch(html, /facebook\.com/);
-  assert.doesNotMatch(html, /tiktok\.com/);
-  assert.doesNotMatch(html, /08813858262/);
+  assert.match(html, /https:\/\/wa\.me\/628813858262\?text=/);
+  assert.match(html, /https:\/\/www\.instagram\.com\/temukain_\//);
+  assert.match(html, /https:\/\/www\.facebook\.com\/share\/1EQMEVCksc\/\?mibextid=wwXIfr/);
+  assert.match(html, /https:\/\/www\.tiktok\.com\/@temu\.kain/);
+  assert.match(html, /08813858262/);
 });

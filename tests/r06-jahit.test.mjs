@@ -70,12 +70,11 @@ test('R06 model helper filters published items, validates prefixes, and labels A
   assert.match(new URL(modelWa).searchParams.get('text') ?? '', /KP-01/);
 });
 
-test('R06 built /jahit shows separate codes KP..SR, no fabricated rates/placeholders', () => {
+test('R06 built /jahit shows separate codes KP-01..SR-01, no fabricated rates/placeholders', () => {
   const html = fs.readFileSync(path.join(root, 'dist', 'jahit', 'index.html'), 'utf8');
   for (const code of ['KP', 'BL', 'TN', 'GM', 'BK', 'SR']) {
-    assert.match(html, new RegExp(`>${code}<`));
+    assert.match(html, new RegExp(`>${code}-01<`));
   }
-  assert.doesNotMatch(html, /KP-01/);
   assert.doesNotMatch(html, /Rp\s*\d+\s*\/\s*jahit/i);
   assert.match(html, /Contoh model dapat dilihat saat konsultasi/);
 });

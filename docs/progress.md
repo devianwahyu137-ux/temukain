@@ -914,3 +914,55 @@
   3. UAT perangkat fisik owner (iPhone Safari, Android Chrome, browser IG/TikTok) dan uji scan cetak QR fisik (22 mm, A6, X-banner) setelah URL live aktif.
 - **P1/P2 Non-Blocker:** Ekspor katalog produk sanitized dari `kainops` + foto asli (`public/images/`), foto workshop asli (`/tentang` & `/jahit`), referensi model jahit berlabel, Facebook/TikTok/pin Google Maps, serta skor Lighthouse CLI penuh sesudah URL produksi live.
 - **Rollback:** Kembalikan `scripts/generate-qr.mjs`, `.gitignore`, `docs/deploy-guide.md`, dan `docs/owner-guide-id.md` ke versi R11 serta hapus `tests/r12-deploy-qr.test.mjs`.
+
+
+---
+
+## Temu Kain Public V3 — Editorial Digital Storefront & Multilink (READY FOR OWNER APPROVAL)
+
+**Tanggal:** 2026-12-09
+**Status:** Selesai di workspace lokal — Seluruh implementasi V3, build produksi `https://temukain.vercel.app/`, QR SVG+PNG terdekode, unit/regression tests (`68/68`), audit keamanan, dan browser QA matriks 102 viewport **PASS**; siap review owner sebelum `git push` / deploy Vercel atau Cloudflare.
+
+### Perubahan Utama V3
+- **Aktivasi Tautan Resmi & Identitas Lokasi (`src/config/business.ts`, `src/utils/links.ts`, `src/utils/seo.ts`, `src/utils/event.ts`):**
+  - Mengintegrasikan seluruh saluran `owner_provided` dengan metadata `enabled`, `lastTested: null`, & `verificationNote`: Website `https://temukain.vercel.app/`, WhatsApp `08813858262` (`https://wa.me/628813858262` + 8 pesan kontekstual `umum`, `batik`, `lurik`, `pakaian`, `kemeja`, `jahit`, `bundle`, `seragam`), Instagram `@temukain_`, Facebook (`share/1EQMEVCksc/?mibextid=wwXIfr`), TikTok `@temu.kain`, dan Google Maps `Surya Tailor (Temu Kain)` + Plus Code `2J97+469` (`%2B`).
+  - Mengaktifkan canonical produksi, `og:image` absolut, `robots.txt` (`Allow: /`), dan `sitemap.xml` (6 halaman publik; `404.html` tetap `noindex, nofollow`; `/preview-komponen` dikecualikan dari `dist/`).
+  - Memperhalus copywriting agenda & UI agar 100% berbahasa pelanggan Indonesia tanpa catatan teknis internal jadwal.
+- **Navigasi, Komponen & MultilinkHub (`src/components/*`, `src/layouts/BaseLayout.astro`):**
+  - `Header.astro`: Breakpoint collapse drawer di `< 56rem` (`896px`) agar aman di iPad Portrait (`768–834px`) dan Split View (`500/600px`), ditambah pill `Chat` WhatsApp dan dropdown `"Lainnya"` (`Tentang`, `Agenda`) di desktop.
+  - `MultilinkHub.astro`, `MapsLink.astro`, `WhatsAppCTA.astro`, `QuickLinks.astro`, `SocialLinks.astro`, `BrandIcon.astro`: Mengganti kartu dekoratif hero beranda menjadi hub multilink lengkap berikon resmi (`simple-icons` & `lucide-static`), lengkap dengan kartu akses cepat dan tautan salin alamat.
+  - `BaseLayout.astro` & `Footer.astro`: Menambahkan tombol mengambang `.tk-floating-wa` aman-notch untuk layar `< 64rem` dengan ruang bawah footer `>= 5.5rem` agar hak cipta tidak pernah tertumpuk.
+- **Halaman & Konfigurasi Hosting + QR (`src/pages/*`, `vercel.json`, `scripts/generate-qr.mjs`):**
+  - Menyempurnakan `/`, `/koleksi` (grid 4 kolom desktop & harga V3 + promo Paket 2 Kain Batik Rp 230.000), `/jahit` (`KP-01`–`SR-01`), `/kontak` (listing Google Maps, salin nomor/alamat `aria-live`), `/tentang`, dan `/agenda`, serta memperbaiki `&amp;amp;` di heading workshop `/`.
+  - Menambahkan `vercel.json` dan memperbarui `scripts/generate-qr.mjs` dengan generator `CoreImage` + verifikasi dekode otomatis ke `qr-output/temu-kain-qr.{svg,png}` untuk `https://temukain.vercel.app/` (terdekode bersih, tidak ikut ter-deploy ke `public/`/`dist/`).
+
+### File Dokumentasi V3 Baru
+- `docs/public-v3-implementation-report.md`
+- `docs/public-v3-qa.md`
+- `docs/public-v3-responsive-audit.md`
+- `docs/public-v3-link-verification.md`
+- `docs/public-v3-release-checklist.md`
+- `docs/public-v3-missing-assets.md`
+- `docs/public-v3-screenshots/` (17 tangkapan layar terverifikasi)
+
+
+---
+
+## Final Release Gate — Temu Kain Public V3 (Local: GO | Prod Deploy: NO-GO | QR Print: NO-GO)
+
+**Tanggal:** 2026-12-09
+**Ringkasan Keputusan (`docs/public-v3-final-release-gate.md`):**
+- **Local implementation readiness:** **GO**
+- **Production deployment readiness:** **NO-GO** (menunggu persetujuan owner & konfirmasi paket komersial Vercel Pro `$20/seat/bln` vs migrasi gratis komersial ke Cloudflare Workers Static Assets `wrangler.jsonc`)
+- **Real-world business & QR-print readiness:** **NO-GO** (menunggu URL komersial permanen disetujui & live, UAT fisik iPhone Safari/Android Chrome/in-app browser, klaim `Klaim bisnis ini` pada Google Business Profile *Surya Tailor (Temu Kain)*, serta proof scan QR cetak)
+
+### Perbaikan Konkret pada Final Release Gate
+1. **Google Maps Search & Directions Nyasar ke GBI / Daftar Umum:** Memperbarui query Maps default di `src/config/business.ts` dan `src/utils/links.ts` menjadi `"Surya Tailor (Temu Kain), Wonosari, Gunungkidul"` (serta `"Alun-Alun Wonosari, Gunungkidul"` untuk acara CFD). Teruji langsung di Chrome membuka place card tunggal *Surya Tailor (Temu Kain)* dan rute menuju workshop (tidak lagi ke gereja GBI).
+2. **Duplikasi & Overlap Floating WhatsApp Mobile:** Menonaktifkan total `.tk-floating-wa` di `/kontak` (`hideFloatingWhatsapp`) dan mengubahnya menjadi scroll-reveal via `IntersectionObserver` di `src/layouts/BaseLayout.astro` (tersembunyi di `y = 0`, tampil setelah scroll melewati header, `+24.09px` di atas hak cipta footer).
+3. **Reflow Penskalaan Teks 200% (`32px`) pada `390×844`:** Mengganti grid 2-kolom statis pada `/`, `/koleksi`, dan `/kontak` dengan `auto-fit` `minmax(min(100%, 10rem), 1fr)` / `minmax(0, 1fr)` serta membungkus label tombol/harga (`flex-wrap`, `overflow-wrap: anywhere`), menurunkan overflow `200%` di `390×844` dari `+143px`/`+157px` menjadi **`0px`** di ke-6 halaman (`/` masih tetap 2 kolom `171px` di `16px`).
+4. **Badge Logo `/tentang` & Integritas Test:** Menghapus `harmonize={false}` di `src/pages/tentang.astro` serta memperkuat assertion pada `tests/config.test.mjs`, `r07-pages.test.mjs`, `r10-seo-perf-security.test.mjs`, `r12-deploy-qr.test.mjs`, dan `v3-storefront-multilink.test.mjs`.
+5. **Verifikasi Keamanan, CSP & QR Dual Decode:**
+   - `npm audit --json` & `npm audit --omit=dev --json`: **`0` vulnerabilities** (`186` prod / `365` total; upgrade `astro@7.4.14`, `sharp@0.35.6`, `zod@4.6.7` sudah sejak `HEAD`).
+   - Preview lokal ber-header `vercel.json` (`127.0.0.1:4323`): **`0` pelanggaran CSP**, **`0` console error**, `/preview-komponen` **HTTP `404`**.
+   - Dual decode QR CoreImage pada `temu-kain-qr.png` (`1248×1248`) dan `temu-kain-qr.svg` (QuickLook `1024×1024`, `39×39` viewBox, quiet zone `5` modul): keduanya terdekode valid `https://temukain.vercel.app/`.
+   - WebKit headless tidak dapat dijalankan lokal (`playwright`/`PyObjC WebKit` tidak terpasang, Swift compiler/SDK mismatch `6.3.1` vs `6.3`, disk tersisa `117 MiB`); diwajibkan UAT iPhone Safari fisik owner.

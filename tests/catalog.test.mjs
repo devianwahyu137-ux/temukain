@@ -41,13 +41,13 @@ test('built /koleksi renders V3 prices, bundle rules, empty state, and excludes 
   assert.match(html, /70\.000/);
   assert.match(html, /60\.000/);
   assert.match(html, /230\.000/);
-  assert.match(html, /dua kain\s+batik bertanda/i);
-  assert.match(html, /tidak dapat digabungkan dengan promo lain/i);
-  assert.match(html, /Hubungi kami untuk pilihan motif dan ketersediaan/);
+  assert.match(html, /dua kain batik bertanda/i);
+  assert.match(html, /tidak dapat digabung dengan promo lain/i);
+  assert.match(html, /Tanyakan ketersediaan motif/);
 
   // Fixture data must never leak into dist/
   assert.doesNotMatch(html, /TK-BTK-001/);
   assert.doesNotMatch(html, /TK-HID-003/);
   assert.doesNotMatch(html, /Batik Katun Soga Parang/);
-  assert.doesNotMatch(html, /wa\.me/);
+  assert.match(html, /wa\.me\/628813858262/);
 });

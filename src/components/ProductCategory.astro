@@ -1,13 +1,32 @@
 ---
+import BrandIcon from './BrandIcon.astro';
+import { businessConfig } from '../config/business';
 import type { CategoryGuide } from '../data/catalog';
 import { formatRupiah } from '../utils/format';
+import {
+  buildWhatsappContextUrl,
+  getVerifiedPlatformUrl,
+  type WhatsappContextKey,
+} from '../utils/links';
 
 interface Props {
   category: CategoryGuide;
   variant?: 'card' | 'row';
+  showInquiryLink?: boolean;
 }
 
-const { category, variant = 'card' } = Astro.props;
+const { category, variant = 'card', showInquiryLink = false } = Astro.props;
+
+const contextMap: Record<CategoryGuide['id'], WhatsappContextKey> = {
+  batik: 'batik',
+  lurik: 'lurik',
+  kemeja: 'pakaian',
+  baju: 'pakaian',
+  hemat: 'umum',
+};
+
+const waBase = getVerifiedPlatformUrl('whatsapp', businessConfig.links.whatsapp);
+const waHref = showInquiryLink && waBase ? buildWhatsappContextUrl(waBase, contextMap[category.id]) : null;
 ---
 
 <article class:list={['tk-cat-entry', `tk-cat-entry--${variant}`]}>
@@ -19,6 +38,12 @@ const { category, variant = 'card' } = Astro.props;
     </strong>
   </div>
   <p class="tk-cat-entry-desc">{category.description}</p>
+  {waHref && (
+    <a href={waHref} target="_blank" rel="noopener noreferrer" class="tk-cat-entry-wa">
+      <BrandIcon name="whatsapp" size={16} />
+      <span>Tanyakan Ketersediaan</span>
+    </a>
+  )}
 </article>
 
 <style>
@@ -68,7 +93,7 @@ const { category, variant = 'card' } = Astro.props;
   .tk-cat-entry-price {
     font-size: var(--tk-text-base);
     font-weight: 700;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   .tk-cat-entry-unit {
@@ -80,5 +105,21 @@ const { category, variant = 'card' } = Astro.props;
   .tk-cat-entry-desc {
     font-size: var(--tk-text-sm);
     color: var(--tk-text-muted);
+    margin-bottom: auto;
+  }
+
+  .tk-cat-entry-wa {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-height: var(--tk-tap-min);
+    padding-top: var(--tk-space-1);
+    font-size: var(--tk-text-xs);
+    font-weight: 600;
+    color: var(--tk-forest);
+    text-decoration: underline;
+    text-decoration-color: var(--tk-accent-line);
+    text-underline-offset: 0.25em;
+    width: fit-content;
   }
 </style>

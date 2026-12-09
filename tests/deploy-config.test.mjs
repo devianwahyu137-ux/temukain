@@ -15,7 +15,10 @@ test('wrangler.jsonc configures static assets ./dist and 404-page without DB/KV 
   assert.equal(cfg.r2_buckets, undefined);
 });
 
-test('productionUrl remains pending/null until owner approves deployment', () => {
+test('vercel.json & wrangler.jsonc match Temu Kain static deployment with productionUrl https://temukain.vercel.app/', () => {
   const businessTs = fs.readFileSync(path.join(root, 'src', 'config', 'business.ts'), 'utf8');
-  assert.match(businessTs, /productionUrl:\s*\{\s*value:\s*null,\s*status:\s*'pending'/);
+  assert.match(businessTs, /productionUrl:\s*\{[\s\S]*?value:\s*'https:\/\/temukain\.vercel\.app\/'/);
+  const vercelCfg = JSON.parse(fs.readFileSync(path.join(root, 'vercel.json'), 'utf8'));
+  assert.equal(vercelCfg.framework, 'astro');
+  assert.equal(vercelCfg.outputDirectory, 'dist');
 });

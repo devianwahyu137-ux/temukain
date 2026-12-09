@@ -53,7 +53,7 @@ const updatedLabel = catalogTimestamp
     <p class="tk-catalog-meta">
       {updatedLabel
         ? `Pembaruan koleksi: ${updatedLabel} · Tanyakan ketersediaan sebelum memesan.`
-        : 'Pilihan motif terbaru dapat ditanyakan langsung kepada tim Temu Kain.'}
+        : 'Pilihan motif terbaru dan stok workshop dapat langsung Anda tanyakan via WhatsApp.'}
     </p>
 
     <section class="tk-filter-bar" aria-label="Filter dan pencarian koleksi">
@@ -101,7 +101,7 @@ const updatedLabel = catalogTimestamp
             data-category={cat.id}
             data-search={`${cat.label} ${cat.description} ${cat.id}`.toLowerCase()}
           >
-            <ProductCategory category={cat} variant="card" />
+            <ProductCategory category={cat} variant="card" showInquiryLink />
           </div>
         ))}
       </div>
@@ -114,7 +114,7 @@ const updatedLabel = catalogTimestamp
           data-search={`${hematCategory.label} ${hematCategory.description} ${hematCategory.id}`.toLowerCase()}
         >
           <div class="tk-hemat-main">
-            <p class="tk-hemat-eyebrow">Penawaran Khusus</p>
+            <p class="tk-hemat-eyebrow">Pilihan Hemat</p>
             <h3 class="tk-hemat-title">{hematCategory.label}</h3>
             <p class="tk-hemat-desc">{hematCategory.description}</p>
           </div>
@@ -133,18 +133,18 @@ const updatedLabel = catalogTimestamp
         <div class="tk-bundle">
           <div class="tk-bundle-main">
             <StatusText tone="neutral">
-              {bundle.status === 'active' ? 'Promo Paket Aktif' : 'Tanyakan ketersediaan paket'}
+              {bundle.status === 'active' ? 'Promo Paket Aktif' : 'Tanyakan Ketersediaan'}
             </StatusText>
             <h2 id="bundle-heading" class="tk-bundle-title">
               Paket {bundle.quantity} Kain Batik Bertanda — {formatRupiah(bundle.price)}
             </h2>
             <p class="tk-bundle-saving">
-              Hemat {formatRupiah(bundle.saving)} dari 2 &times;{' '}
-              {formatRupiah((bundle.price + bundle.saving) / 2)} ({formatRupiah(bundle.price + bundle.saving)}).
+              Hemat {formatRupiah(bundle.saving)} dari {formatRupiah(bundle.price + bundle.saving)} (2 &times;{' '}
+              {formatRupiah((bundle.price + bundle.saving) / 2)}).
             </p>
             <p class="tk-bundle-desc">
-              Syarat: berlaku khusus untuk dua kain batik bertanda dan tidak dapat digabungkan
-              dengan promo lain. Ketersediaan paket perlu dikonfirmasi terlebih dahulu.
+              Berlaku khusus untuk dua kain batik bertanda, sesuai ketersediaan, dan tidak dapat
+              digabung dengan promo lain.
             </p>
           </div>
 
@@ -155,7 +155,7 @@ const updatedLabel = catalogTimestamp
                 <span>Tanya Paket Ini</span>
               </ButtonLink>
             ) : (
-              <ButtonLink href="/kontak" variant="on-dark">
+              <ButtonLink href="/kontak#lokasi" variant="on-dark">
                 <BrandIcon name="map-pin" size={18} />
                 <span>Tanyakan di Workshop</span>
               </ButtonLink>
@@ -166,7 +166,7 @@ const updatedLabel = catalogTimestamp
     </section>
 
     <section aria-labelledby="produk-heading" class="tk-section">
-      <h2 id="produk-heading" class="tk-subheading">Pilihan Produk</h2>
+      <h2 id="produk-heading" class="tk-subheading">Pilihan Motif &amp; Jahit</h2>
 
       {hasProducts ? (
         <div class="tk-product-grid">
@@ -177,10 +177,16 @@ const updatedLabel = catalogTimestamp
       ) : (
         <div data-empty-catalog>
           <EmptyState
-            title="Hubungi kami untuk pilihan motif dan ketersediaan"
-            message="Pilihan motif batik dan lurik tersedia sesuai stok workshop. Silakan hubungi kami atau kunjungi workshop untuk melihat koleksi yang sedang tersedia."
+            title="Tanyakan ketersediaan motif"
+            message="Pilihan motif batik, lurik, serta ukuran pakaian siap pakai tersedia langsung di workshop. Hubungi kami untuk foto motif terkini atau kunjungi workshop."
           >
-            <ContactCTA context="umum" labelOverride="Tanyakan Motif via WhatsApp" />
+            <div class="tk-empty-btn-row">
+              <ContactCTA context="umum" labelOverride="Chat WhatsApp Temu Kain" />
+              <ButtonLink href="/jahit" variant="secondary">
+                <BrandIcon name="scissors" size={18} />
+                <span>Sekalian Jahit Kain Ini</span>
+              </ButtonLink>
+            </div>
           </EmptyState>
         </div>
       )}
@@ -393,7 +399,7 @@ const updatedLabel = catalogTimestamp
   .tk-product-grid {
     display: grid;
     gap: var(--tk-grid-gap);
-    grid-template-columns: minmax(0, 1fr);
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
   }
 
   .tk-cat-slot {
@@ -428,7 +434,6 @@ const updatedLabel = catalogTimestamp
   .tk-hemat-price {
     font-size: var(--tk-text-lg);
     font-weight: 700;
-    white-space: nowrap;
   }
 
   .tk-hemat-unit {
@@ -465,13 +470,6 @@ const updatedLabel = catalogTimestamp
     font-size: var(--tk-text-sm);
   }
 
-  @media (min-width: 23.4375rem) {
-    .tk-cat-grid,
-    .tk-product-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
   @media (min-width: 48rem) {
     .tk-filter-bar {
       flex-direction: row;
@@ -502,8 +500,15 @@ const updatedLabel = catalogTimestamp
   }
 
   @media (min-width: 64rem) {
-    .tk-cat-grid {
+    .tk-cat-grid,
+    .tk-product-grid {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+  }
+
+  .tk-empty-btn-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--tk-space-3);
   }
 </style>

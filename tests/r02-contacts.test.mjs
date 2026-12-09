@@ -14,17 +14,29 @@ import {
 const root = process.cwd();
 
 test('channel registry combinations: all pending, WA only, IG only, all active', () => {
-  // 1. Default (all pending / pending_verification)
-  assert.equal(getActiveSocialChannels(businessConfig.links).length, 0);
-  const fallback = getPrimaryContactCta(businessConfig.links);
+  // 1. Default V3 (all owner_provided links active)
+  assert.equal(getActiveSocialChannels(businessConfig.links).length, 4);
+
+  const pendingLinks = {
+    whatsapp: { value: 'https://wa.me/628813858262', status: 'pending_verification', enabled: false },
+    instagram: { value: 'https://www.instagram.com/temukain_/', status: 'pending_verification', enabled: false },
+    facebook: { value: null, status: 'pending' },
+    tiktok: { value: null, status: 'pending' },
+    googleMaps: { value: null, status: 'pending' },
+    productionUrl: { value: null, status: 'pending' },
+    catalogExternal: { value: null, status: 'pending' },
+    tailoringCatalogExternal: { value: null, status: 'pending' },
+  };
+  assert.equal(getActiveSocialChannels(pendingLinks).length, 0);
+  const fallback = getPrimaryContactCta(pendingLinks);
   assert.equal(fallback.kind, 'fallback');
-  assert.equal(fallback.href, '/kontak');
+  assert.equal(fallback.href, '/kontak#lokasi');
   assert.equal(fallback.label, 'Lihat lokasi workshop');
 
   // 2. WhatsApp only verified
   const waOnlyLinks = {
-    ...businessConfig.links,
-    whatsapp: { ...businessConfig.links.whatsapp, status: 'verified' },
+    ...pendingLinks,
+    whatsapp: { ...businessConfig.links.whatsapp, status: 'verified', enabled: true },
   };
   const waSocials = getActiveSocialChannels(waOnlyLinks);
   assert.deepEqual(
@@ -39,8 +51,8 @@ test('channel registry combinations: all pending, WA only, IG only, all active',
 
   // 3. Instagram only verified
   const igOnlyLinks = {
-    ...businessConfig.links,
-    instagram: { ...businessConfig.links.instagram, status: 'verified' },
+    ...pendingLinks,
+    instagram: { ...businessConfig.links.instagram, status: 'verified', enabled: true },
   };
   const igSocials = getActiveSocialChannels(igOnlyLinks);
   assert.deepEqual(
@@ -94,7 +106,7 @@ test('all WhatsApp context messages encode cleanly with encodeURIComponent and l
   }
 });
 
-test('built HTML removes developer verification jargon and hides empty social rows', () => {
+test('built HTML removes developer verification jargon and renders active social nav', () => {
   const pages = [
     'index.html',
     'koleksi/index.html',
@@ -111,6 +123,6 @@ test('built HTML removes developer verification jargon and hides empty social ro
     assert.doesNotMatch(html, /Menunggu Verifikasi/i, `Found "Menunggu Verifikasi" in ${rel}`);
     assert.doesNotMatch(html, /SKU publik/i, `Found "SKU publik" in ${rel}`);
     assert.doesNotMatch(html, /Asia\/Jakarta/i, `Found raw timezone "Asia/Jakarta" in ${rel}`);
-    assert.doesNotMatch(html, /tk-social-nav/, `Empty social row should be hidden in ${rel}`);
+    assert.match(html, /tk-social-nav/, `Active social row should be rendered in ${rel}`);
   }
 });

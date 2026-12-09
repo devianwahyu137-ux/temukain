@@ -41,9 +41,11 @@ const target = external ? '_blank' : undefined;
 <style>
   .tk-btn {
     display: inline-flex;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: center;
     gap: var(--tk-space-2);
+    max-width: 100%;
     min-height: var(--tk-tap-target);
     padding: 0.65rem 1.25rem;
     border-radius: var(--tk-radius-md);
@@ -53,6 +55,7 @@ const target = external ? '_blank' : undefined;
     font-weight: 600;
     line-height: 1.25;
     text-align: center;
+    overflow-wrap: anywhere;
     text-decoration: none;
     cursor: pointer;
     transition: background-color var(--tk-transition), border-color var(--tk-transition);

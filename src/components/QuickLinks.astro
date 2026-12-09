@@ -1,0 +1,117 @@
+---
+import BrandIcon, { type IconName } from './BrandIcon.astro';
+
+export interface QuickLinkItem {
+  label: string;
+  note?: string;
+  href: string;
+  icon: IconName;
+  external?: boolean;
+}
+
+interface Props {
+  items: QuickLinkItem[];
+  ariaLabel?: string;
+  columns?: 2 | 3 | 4;
+}
+
+const {
+  items,
+  ariaLabel = 'Tautan cepat Temu Kain',
+  columns = 4,
+} = Astro.props;
+---
+
+{items.length > 0 && (
+  <nav aria-label={ariaLabel}>
+    <ul class:list={['tk-ql-grid', `tk-ql-cols-${columns}`]}>
+      {items.map((item) => (
+        <li>
+          <a
+            href={item.href}
+            class="tk-ql-item"
+            target={item.external ? '_blank' : undefined}
+            rel={item.external ? 'noopener noreferrer' : undefined}
+          >
+            <span class="tk-ql-head">
+              <span class="tk-ql-label">{item.label}</span>
+              <BrandIcon name={item.icon} size={18} />
+            </span>
+            {item.note && <span class="tk-ql-note">{item.note}</span>}
+          </a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+)}
+
+<style>
+  .tk-ql-grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: var(--tk-space-3);
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tk-ql-grid > li {
+    min-width: 0;
+  }
+
+  .tk-ql-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 0.25rem;
+    height: 100%;
+    min-height: var(--tk-tap-target);
+    padding: var(--tk-space-3) var(--tk-space-4);
+    border-radius: var(--tk-radius-md);
+    border: 1px solid var(--tk-border-strong);
+    background-color: var(--tk-surface);
+    text-decoration: none;
+    transition: border-color var(--tk-transition), background-color var(--tk-transition);
+  }
+
+  .tk-ql-item:hover {
+    border-color: var(--tk-forest);
+    background-color: var(--tk-cotton-tint);
+  }
+
+  .tk-ql-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--tk-space-2);
+    color: var(--tk-text);
+  }
+
+  .tk-ql-label {
+    font-size: var(--tk-text-base);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .tk-ql-note {
+    font-size: var(--tk-text-xs);
+    color: var(--tk-text-muted);
+    line-height: 1.35;
+  }
+
+  @media (min-width: 23rem) {
+    .tk-ql-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .tk-ql-cols-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+
+    .tk-ql-cols-4 {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+</style>

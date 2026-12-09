@@ -49,11 +49,12 @@ test('built homepage hides pending/unverified links and has only valid targets',
   assert.match(html, /data-event-banner/);
   assert.match(html, /data-event-end="2026-12-13T10:00:00\+07:00"/);
 
-  // Pending / unverified links must NOT appear in public HTML
-  assert.doesNotMatch(html, /wa\.me/);
-  assert.doesNotMatch(html, /instagram\.com/);
-  assert.doesNotMatch(html, /facebook\.com/);
-  assert.doesNotMatch(html, /tiktok\.com/);
+  // Official V3 owner links present and placeholder # links absent
+  assert.match(html, /https:\/\/wa\.me\/628813858262\?text=/);
+  assert.match(html, /https:\/\/www\.instagram\.com\/temukain_\//);
+  assert.match(html, /https:\/\/www\.facebook\.com\/share\/1EQMEVCksc\/\?mibextid=wwXIfr/);
+  assert.match(html, /https:\/\/www\.tiktok\.com\/@temu\.kain/);
+  assert.match(html, /Surya%20Tailor%20\(Temu%20Kain\)%2C%20Wonosari%2C%20Gunungkidul/);
   assert.doesNotMatch(html, /href="#"/);
 
   // Every fragment link (#...) must match an existing id in the document

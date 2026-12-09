@@ -76,8 +76,9 @@ test('R05 State A hides search input when catalog is empty and separates Koleksi
   assert.match(html, /tk-hemat-strip/);
   assert.match(html, /Paket 2 Kain Batik Bertanda/);
   assert.match(html, /Hemat Rp\s*10\.000/);
-  assert.match(html, /tidak dapat digabungkan dengan promo lain/i);
-  assert.match(html, /Hubungi kami untuk pilihan motif dan ketersediaan/);
+  assert.match(html, /tidak dapat digabung(?:kan)?\s+dengan promo lain/i);
+  assert.match(html, /Tanyakan ketersediaan motif/);
+  assert.match(html, /wa\.me\/628813858262/);
   assert.doesNotMatch(html, /TK-PREV-001/);
 });
 

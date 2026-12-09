@@ -7,10 +7,10 @@ import { buildWhatsappTailoringUrl } from '../src/data/tailoring.ts';
 
 const root = process.cwd();
 
-test('built /jahit renders 2 paths, 4-step compact flow, 6 categories, no PII forms, and no unverified WA links', () => {
+test('built /jahit renders 2 paths, 4-step compact flow, 6 categories, no PII forms, and active WA links', () => {
   const html = fs.readFileSync(path.join(root, 'dist', 'jahit', 'index.html'), 'utf8');
 
-  assert.match(html, /Gratis konsultasi model\. Biaya jahit disesuaikan dengan kebutuhan Anda/);
+  assert.match(html, /Gratis konsultasi model\. Biaya dan waktu pengerjaan disepakati sebelum proses jahit\s+dimulai/);
   assert.match(html, /Pilih Kain \+ Jahit/);
   assert.match(html, /Bawa Kain Sendiri/);
 
@@ -29,14 +29,14 @@ test('built /jahit renders 2 paths, 4-step compact flow, 6 categories, no PII fo
   assert.doesNotMatch(html, /<form/i);
   assert.doesNotMatch(html, /<input/i);
 
-  // Pending WhatsApp link must not be exposed
-  assert.doesNotMatch(html, /wa\.me/);
+  // Active WhatsApp link present
+  assert.match(html, /https:\/\/wa\.me\/628813858262\?text=/);
 });
 
 test('tailoring helper encodes contextual WhatsApp messages properly', () => {
   const customUrl = buildWhatsappTailoringUrl('https://wa.me/628813858262', 'custom');
   assert.match(customUrl, /^https:\/\/wa\.me\/628813858262\?text=/);
-  assert.match(new URL(customUrl).searchParams.get('text') ?? '', /konsultasi model dan biaya jahit/i);
+  assert.match(new URL(customUrl).searchParams.get('text') ?? '', /berkonsultasi mengenai model pakaian dan biaya jahit/i);
 
   const seragamUrl = buildWhatsappTailoringUrl('https://wa.me/628813858262', 'seragam');
   assert.match(new URL(seragamUrl).searchParams.get('text') ?? '', /seragam atau busana keluarga/i);
